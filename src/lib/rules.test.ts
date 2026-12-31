@@ -24,6 +24,11 @@ const seat = (r: string, extra: Partial<Seat> = {}): Seat => ({
   note: '',
   ...extra,
 })
+/** The wake-up number of a custom role that is placed after the given night position. */
+const wakeNumberAfter = (after: number | null) => {
+  const custom: Role = { ...role(VILLAGER), id: 'x', night: nightAfter(ROLES, after) }
+  return wakeNumbers([...ROLES, custom]).get('x')
+}
 
 describe('roles', () => {
   test('12 unique roles with a known team and both languages', () => {
@@ -32,7 +37,7 @@ describe('roles', () => {
       expect(TEAMS.some((t) => t.id === r.team)).toBe(true)
       for (const text of [r.name, r.text])
         for (const lang of ['de', 'en'] as const)
-          expect((text as Record<string, string>)[lang]).toBeTruthy()
+          expect(typeof text === 'object' && text[lang]).toBeTruthy()
     }
   })
 })
@@ -50,13 +55,13 @@ describe('sets', () => {
       }
   })
   test('werewolves scale as agreed', () => {
-    expect([6, 7, 8, 11, 12, 15, 16, 18].map(wolvesFor)).toEqual([1, 1, 2, 2, 3, 3, 4, 4])
+    expect([6, 7, 8, 11, 12, 15, 16, 18].map((n) => wolvesFor(n))).toEqual([1, 1, 2, 2, 3, 3, 4, 4])
   })
   test('agreed line-ups', () => {
     expect(setCounts('beginner', 8)).toEqual({ werewolf: 2, seer: 1, bodyguard: 1 })
     expect(setCounts('classic', 7)).toEqual({ werewolf: 1, seer: 1, witch: 1, hunter: 1 })
-    expect(setCounts('chaos', 12).elder).toBeUndefined()
-    expect(setCounts('chaos', 13).elder).toBe(1)
+    expect(setCounts('chaos', 12)['elder']).toBeUndefined()
+    expect(setCounts('chaos', 13)['elder']).toBe(1)
   })
   test('comparison ignores zero entries', () => {
     expect(sameCounts({ a: 1, b: 0 }, { a: 1 })).toBe(true)
@@ -98,18 +103,14 @@ describe('overview', () => {
     expect(aliveByTeam([seat('werewolf', { extraTeams: ['wolves'] })], role)).toEqual({ wolves: 1 })
   })
   test('wake-up numbers have no gaps and werewolves wake together', () => {
-    const n = wakeNumbers(['witch', 'werewolf', 'lonewolf', 'cupid', 'hunter'].map(role))
+    const n = wakeNumbers(
+      ['witch', 'werewolf', 'lonewolf', 'cupid', 'hunter'].map((id) => role(id)),
+    )
     expect(Object.fromEntries(n)).toEqual({ cupid: 1, werewolf: 2, lonewolf: 2, witch: 3 })
   })
   test('a custom role can be placed first, between and last', () => {
-    const at = (after: number | null): Role => ({
-      ...role(VILLAGER),
-      id: 'x',
-      night: nightAfter(ROLES, after),
-    })
-    const num = (r: Role) => wakeNumbers([...ROLES, r]).get('x')
-    expect(num(at(null))).toBe(1)
-    expect(num(at(30))).toBe(4)
-    expect(num(at(50))).toBe(6)
+    expect(wakeNumberAfter(null)).toBe(1)
+    expect(wakeNumberAfter(30)).toBe(4)
+    expect(wakeNumberAfter(50)).toBe(6)
   })
 })

@@ -1,3 +1,4 @@
+import { must } from './must'
 import { VILLAGER } from './roles'
 import type { Counts, Role, Seat, SetId } from './types'
 
@@ -34,7 +35,7 @@ const SPECIALS: Record<SetId, [role: string, from: number][]> = {
   ],
 }
 
-export const SET_IDS = Object.keys(SPECIALS) as SetId[]
+export const SET_IDS: SetId[] = ['beginner', 'classic', 'chaos']
 
 /** 1 werewolf up to 7 players, 2 from 8, 3 from 12, 4 from 16, ... */
 export const wolvesFor = (players: number) => Math.max(1, Math.floor(players / 4))
@@ -65,29 +66,33 @@ export function sameCounts(a: Counts, b: Counts) {
 /** Unbiased random integer below max. */
 function randomBelow(max: number) {
   const limit = Math.floor(2 ** 32 / max) * max
-  const buf = new Uint32Array(1)
-  do crypto.getRandomValues(buf)
-  while (buf[0]! >= limit)
-  return buf[0]! % max
+  for (;;) {
+    const [value = limit] = crypto.getRandomValues(new Uint32Array(1))
+    if (value < limit) return value % max
+  }
 }
 
 export function shuffle<T>(items: T[]): T[] {
-  const a = [...items]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randomBelow(i + 1)
-    ;[a[i], a[j]] = [a[j]!, a[i]!]
-  }
-  return a
+  const pile = [...items]
+  const shuffled: T[] = []
+  while (pile.length > 0) shuffled.push(...pile.splice(randomBelow(pile.length), 1))
+  return shuffled
 }
 
 export function deal(names: string[], counts: Counts): Seat[] {
   const pile = Object.entries(counts).flatMap(([role, n]) =>
-    Array<string>(Math.max(0, n)).fill(role),
+    Array.from({ length: Math.max(0, n) }, () => role),
   )
   if (pile.length !== names.length)
     throw new Error(`${pile.length} roles for ${names.length} players`)
   const roles = shuffle(pile)
-  return names.map((name, i) => ({ name, role: roles[i]!, extraTeams: [], alive: true, note: '' }))
+  return names.map((name, i) => ({
+    name,
+    role: must(roles[i], 'a role for every player'),
+    extraTeams: [],
+    alive: true,
+    note: '',
+  }))
 }
 
 /** Main team first, then the extra ones, each only once. */
@@ -104,7 +109,7 @@ export function aliveByTeam(seats: Seat[], roleOf: (id: string) => Role): Counts
 
 /** Role id -> wake-up number (1, 2, 3, ...) among the given roles. */
 export function wakeNumbers(roles: Role[]): Map<string, number> {
-  const steps = [...new Set(roles.flatMap((r) => (r.night === null ? [] : [r.night])))].sort(
+  const steps = [...new Set(roles.flatMap((r) => (r.night === null ? [] : [r.night])))].toSorted(
     (a, b) => a - b,
   )
   return new Map(
@@ -114,7 +119,7 @@ export function wakeNumbers(roles: Role[]): Map<string, number> {
 
 /** A night position directly after the given one (null = first of all). */
 export function nightAfter(roles: Role[], after: number | null): number {
-  const steps = roles.flatMap((r) => (r.night === null ? [] : [r.night])).sort((a, b) => a - b)
+  const steps = roles.flatMap((r) => (r.night === null ? [] : [r.night])).toSorted((a, b) => a - b)
   if (after === null) return (steps[0] ?? 10) - 10
   const next = steps.find((n) => n > after)
   return next === undefined ? after + 10 : (after + next) / 2

@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from 'solid-js'
 
 import { t, tr } from '../lib/i18n'
+import { must } from '../lib/must'
 import { ROLE_ICONS, ROLES, TEAM_COLORS } from '../lib/roles'
 import { nightAfter } from '../lib/rules'
 import { addTeam, allTeams, removeRole, removeTeam, saveRole, state, teamById } from '../lib/store'
@@ -8,17 +9,17 @@ import type { Role } from '../lib/types'
 import { TeamTag } from './shared'
 import { Sheet } from './Sheet'
 
-export function RoleEditor(props: { role?: Role; onClose: () => void }) {
+export function RoleEditor(props: { role: Role | undefined; onClose: () => void }) {
   // The editor is created anew for every role, so reading the props once is intended.
   const old = props.role
   const [name, setName] = createSignal(old ? tr(old.name) : '')
   const [text, setText] = createSignal(old ? tr(old.text) : '')
   const [team, setTeam] = createSignal(old?.team ?? 'village')
-  const [icon, setIcon] = createSignal(old?.icon ?? ROLE_ICONS[0]!)
+  const [icon, setIcon] = createSignal(old?.icon ?? must(ROLE_ICONS[0], 'an icon'))
 
   // Night order: "never", "first" or the night position it follows.
   const others = [...ROLES, ...state.roles].filter((r) => r.id !== old?.id)
-  const steps = [...new Set(others.flatMap((r) => (r.night === null ? [] : [r.night])))].sort(
+  const steps = [...new Set(others.flatMap((r) => (r.night === null ? [] : [r.night])))].toSorted(
     (a, b) => a - b,
   )
   const rolesAt = (night: number) =>
@@ -28,7 +29,8 @@ export function RoleEditor(props: { role?: Role; onClose: () => void }) {
       .join(', ')
   const initialNight = () => {
     if (!old || old.night === null) return 'never'
-    const before = steps.filter((s) => s < old.night!).at(-1)
+    const position = old.night
+    const before = steps.findLast((s) => s < position)
     return before === undefined ? 'first' : String(before)
   }
   const startNight = initialNight()
@@ -37,14 +39,15 @@ export function RoleEditor(props: { role?: Role; onClose: () => void }) {
   const [teamForm, setTeamForm] = createSignal(false)
   const [teamName, setTeamName] = createSignal('')
   const [teamColor, setTeamColor] = createSignal(
-    TEAM_COLORS[state.teams.length % TEAM_COLORS.length]!,
+    must(TEAM_COLORS[state.teams.length % TEAM_COLORS.length], 'a team colour'),
   )
   const createTeam = () => {
     setTeam(addTeam(teamName().trim(), teamColor()))
     setTeamName('')
     setTeamForm(false)
   }
-  const canDeleteTeam = () => teamById(team()).custom && !others.some((r) => r.team === team())
+  const canDeleteTeam = () =>
+    teamById(team()).custom === true && !others.some((r) => r.team === team())
   const deleteTeam = () => {
     const id = team()
     setTeam('village')
@@ -199,17 +202,19 @@ export function RoleEditor(props: { role?: Role; onClose: () => void }) {
         <button class="primary" disabled={!name().trim()}>
           {t().save}
         </button>
-        <Show when={old}>
-          <button
-            type="button"
-            class="link danger"
-            onClick={() => {
-              removeRole(old!.id)
-              props.onClose()
-            }}
-          >
-            {t().deleteRole}
-          </button>
+        <Show when={old?.id} keyed>
+          {(id) => (
+            <button
+              type="button"
+              class="link danger"
+              onClick={() => {
+                removeRole(id)
+                props.onClose()
+              }}
+            >
+              {t().deleteRole}
+            </button>
+          )}
         </Show>
       </form>
     </Sheet>

@@ -1,6 +1,7 @@
 import { createSignal, Show } from 'solid-js'
 
 import { t, tr } from '../lib/i18n'
+import { must } from '../lib/must'
 import { endGame, hideRoles, nextReveal, roleById, state } from '../lib/store'
 import { createHold, RoleList, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
@@ -15,9 +16,9 @@ export function Reveal() {
 }
 
 function Card() {
-  const game = state.game!
+  const game = must(state.game, 'a running game')
   const index = game.current
-  const seat = game.seats[index]!
+  const seat = must(game.seats[index], 'the current player')
   const role = roleById(seat.role)
   const isAgain = game.phase === 'again'
   const isLast = isAgain || index === game.seats.length - 1

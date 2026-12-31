@@ -8,7 +8,7 @@ import { launch } from './browser'
 
 const PORT = 4179
 const URL = `http://localhost:${PORT}/`
-const shots = process.env.SHOTS
+const shots = process.env['SHOTS']
 const server = Bun.spawn(
   ['bunx', '--bun', 'vite', 'preview', '--port', String(PORT), '--strictPort'],
   { stdout: 'ignore', stderr: 'inherit' },
@@ -26,15 +26,11 @@ for (
 
 const browser = await launch()
 const errors: string[] = []
-const phone = async (
-  locale: string,
-  colorScheme: 'dark' | 'light',
-  size = { width: 390, height: 844 },
-) => {
+const phone = async (locale: string, colorScheme: 'dark' | 'light', width = 390, height = 844) => {
   const context = await browser.newContext({
     locale,
     colorScheme,
-    viewport: size,
+    viewport: { width, height },
     hasTouch: true,
     isMobile: true,
     deviceScaleFactor: 2,
@@ -46,7 +42,7 @@ const phone = async (
   return page
 }
 const shot = async (page: Page, name: string) => {
-  if (shots) await page.screenshot({ path: `${shots}/${name}.png` })
+  if (shots !== undefined) await page.screenshot({ path: `${shots}/${name}.png` })
 }
 const btn = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' })
@@ -96,7 +92,9 @@ try {
 
   // Roles and sets
   const row = (name: string) =>
-    page.locator('.row').filter({ has: page.getByRole('button', { name: new RegExp(`^${name}`) }) })
+    page
+      .locator('.row')
+      .filter({ has: page.getByRole('button', { name: new RegExp(`^${name}`, 'u') }) })
   const count = async (name: string) => Number(await row(name).locator('output').innerText())
   assert.deepEqual(
     [await count('Werewolf'), await count('Cupid'), await count('Villager')],
@@ -109,9 +107,9 @@ try {
   await shot(page, '2-roles-chaos')
   assert.ok(await btn(page, 'One more: Elder').isDisabled())
   await btn(page, 'One fewer: Jester').click()
-  await page.getByText(/^Adjusted/).waitFor()
+  await page.getByText(/^Adjusted/u).waitFor()
   await btn(page, 'One more: Jester').click()
-  assert.equal(await page.getByText(/^Adjusted/).count(), 0)
+  assert.equal(await page.getByText(/^Adjusted/u).count(), 0)
   await btn(page, 'Classic').click()
   await noSideScroll(page, 'roles')
   step('roles: sets update live, manual changes are marked')
@@ -126,7 +124,7 @@ try {
   await shot(page, '3-editor')
   await btn(page, 'Save').click()
   assert.ok(
-    await page.getByRole('heading', { name: /^Vampires/ }).isVisible(),
+    await page.getByRole('heading', { name: /^Vampires/u }).isVisible(),
     'the typed team is created on save',
   )
   await btn(page, 'One more: Vampire').click()
@@ -197,7 +195,7 @@ try {
   const wolf = names.find((n) => dealt[n] === 'Werewolf')!
   const seer = names.find((n) => dealt[n] === 'Seer')!
   const tallyText = () => page.locator('.tally').innerText()
-  assert.match(await tallyText(), /Werewolves\s+2/)
+  assert.match(await tallyText(), /Werewolves\s+2/u)
   for (const name of [wolf, seer]) {
     await details(name)
     await btn(page, 'Lovers').click()
@@ -207,14 +205,14 @@ try {
     }
     await btn(page, 'Close').click()
   }
-  assert.match(await tallyText(), /Lovers\s+2/)
-  assert.match(await tallyText(), /Werewolves\s+2/)
+  assert.match(await tallyText(), /Lovers\s+2/u)
+  assert.match(await tallyText(), /Werewolves\s+2/u)
   await btn(page, `Mark ${wolf} as dead`).click()
-  assert.match(await tallyText(), /9 of 10 alive/)
-  assert.match(await tallyText(), /Lovers\s+1/)
-  assert.match(await tallyText(), /Werewolves\s+1/)
+  assert.match(await tallyText(), /9 of 10 alive/u)
+  assert.match(await tallyText(), /Lovers\s+1/u)
+  assert.match(await tallyText(), /Werewolves\s+1/u)
   await btn(page, `Mark ${wolf} as alive`).click()
-  assert.match(await tallyText(), /10 of 10 alive/)
+  assert.match(await tallyText(), /10 of 10 alive/u)
   await btn(page, `Mark ${wolf} as dead`).click()
   const unlock = async () => {
     assert.equal(await page.locator('.seat').count(), 0, 'roles are covered')
@@ -225,7 +223,7 @@ try {
   await unlock()
   await btn(page, 'Hide roles').click()
   await unlock()
-  assert.match(await tallyText(), /9 of 10 alive/)
+  assert.match(await tallyText(), /9 of 10 alive/u)
   await btn(page, 'How a round works').click()
   await shot(page, '10-help')
   await btn(page, 'Close').click()
@@ -233,7 +231,7 @@ try {
   const order = (await page.locator('.seat .wake').allInnerTexts()).map(Number)
   assert.deepEqual(
     order,
-    [...order].sort((a, b) => a - b),
+    [...order].toSorted((a, b) => a - b),
   )
   assert.ok(await page.getByText('Don’t wake up').isVisible())
   await page.evaluate(() => scrollTo(0, 0))
@@ -241,14 +239,20 @@ try {
   await noSideScroll(page, 'overview')
   step('overview: lovers count in both teams, dead, notes, night order, reload')
 
+  // The first player in the list opens too
+  await btn(page, 'By player').click()
+  await page.locator('.seat .name').first().click()
+  await page.locator('dialog').getByRole('heading', { name: 'Anna' }).waitFor()
+  await btn(page, 'Close').click()
+
   // Changing a role stays secret in the public list
   const villager = names.find((n) => dealt[n] === 'Villager')!
   await details(villager)
   await page.getByLabel('Change role').selectOption({ label: 'Werewolf' })
   await btn(page, 'Close').click()
-  assert.match(await tallyText(), /Werewolves\s+2/)
+  assert.match(await tallyText(), /Werewolves\s+2/u)
   await btn(page, 'Roles in play').click()
-  assert.match(await page.locator('.role-list').innerText(), /Werewolf\s+2/)
+  assert.match(await page.locator('.role-list').innerText(), /Werewolf\s+2/u)
   await btn(page, 'Close').click()
 
   // A mis-tap on "show again" can be cancelled without revealing anything
@@ -269,7 +273,7 @@ try {
   step('overview: change a role, show a card again')
 
   // Offline
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
   await page.context().setOffline(true)
   await page.reload()
   await unlock()
@@ -295,7 +299,7 @@ try {
   step('roles in play: full, names only, hidden')
 
   // German, light, small phone, large group with long names
-  const de = await phone('de-AT', 'light', { width: 320, height: 568 })
+  const de = await phone('de-AT', 'light', 320, 568)
   await de
     .getByLabel('Name hinzufügen')
     .fill(
@@ -423,7 +427,7 @@ try {
                 '.row .person, .row .grow > span:not(.emoji):not(.who):not(.wake)',
               ),
             ].flatMap((el) => {
-              const node = [...el.childNodes].find((n) => n.textContent?.trim())!
+              const node = [...el.childNodes].find((n) => (n.textContent ?? '').trim() !== '')!
               const range = document.createRange()
               range.selectNodeContents(node)
               const word = node.textContent!.trim()

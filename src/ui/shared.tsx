@@ -44,7 +44,8 @@ export const RoleList = (props: { counts: Counts; withCounts: boolean }) => (
 /** One choice out of a few, as a row of buttons. */
 export function Segments<T extends string>(props: {
   label: string
-  value: T
+  /** null if none of them applies. */
+  value: T | null
   options: { value: T; label: string }[]
   onPick: (value: T) => void
 }) {
@@ -60,6 +61,8 @@ export function Segments<T extends string>(props: {
     </div>
   )
 }
+
+const isKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter'
 
 /**
  * Press-and-hold for pointer and keyboard.
@@ -77,7 +80,6 @@ export function createHold(ms: number, onHeld: () => void) {
     clearTimeout(timer)
     setHolding(false)
   }
-  const isKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter'
 
   // Never leave something open when the app goes to the background.
   document.addEventListener('visibilitychange', stop)
@@ -103,7 +105,9 @@ export function createHold(ms: number, onHeld: () => void) {
       e.preventDefault()
       if (!e.repeat) start()
     },
-    onKeyUp: (e: KeyboardEvent) => isKey(e) && stop(),
+    onKeyUp: (e: KeyboardEvent) => {
+      if (isKey(e)) stop()
+    },
     onBlur: stop,
   }
   return { holding, handlers }

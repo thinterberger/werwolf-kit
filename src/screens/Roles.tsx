@@ -79,7 +79,7 @@ export function Roles() {
 
       <Segments
         label={t().sets}
-        value={state.counts ? ('' as SetId) : state.set}
+        value={state.counts ? null : state.set}
         options={SET_IDS.map((id) => ({ value: id, label: t()[id] }))}
         onPick={choose}
       />
@@ -111,7 +111,7 @@ export function Roles() {
                   <li class="row" classList={{ off: !count(r.id) }}>
                     <button
                       class="grow name"
-                      onClick={() => (r.custom ? setEditing(r) : setInfo(r))}
+                      onClick={() => (r.custom === true ? setEditing(r) : setInfo(r))}
                     >
                       <span class="emoji" aria-hidden="true">
                         {r.icon}

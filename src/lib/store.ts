@@ -1,7 +1,7 @@
 import { createEffect, createRoot, createSignal } from 'solid-js'
 import { createStore, produce, unwrap } from 'solid-js/store'
 
-import { ROLES, TEAMS, VILLAGER } from './roles'
+import { PLAIN_VILLAGER, ROLES, SOLO, TEAMS, VILLAGER } from './roles'
 import { deal, sameCounts, setCounts, withVillagers } from './rules'
 import type { Counts, Game, Lang, Player, Role, Seat, SetId, Team, Visibility } from './types'
 
@@ -32,12 +32,19 @@ const EMPTY: State = {
   game: null,
 }
 
+/** Only checks the lists, since every screen needs them. Anything else falls back to EMPTY. */
+function isSaved(value: unknown): value is Partial<State> {
+  if (typeof value !== 'object' || value === null) return false
+  const lists = new Map<string, unknown>(Object.entries(value))
+  return ['players', 'roles', 'teams'].every(
+    (key) => !lists.has(key) || Array.isArray(lists.get(key)),
+  )
+}
+
 function load(): State {
   try {
-    const saved: State = {
-      ...structuredClone(EMPTY),
-      ...JSON.parse(localStorage.getItem(KEY) ?? '{}'),
-    }
+    const stored: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    const saved: State = { ...structuredClone(EMPTY), ...(isSaved(stored) ? stored : {}) }
     // Whoever reloads has to confirm being the game master again.
     if (saved.game?.phase === 'overview') saved.game.phase = 'handover'
     return saved
@@ -73,7 +80,7 @@ export function addPlayers(input: string): string[] {
   const known = new Set(state.players.map((p) => p.name.toLowerCase()))
   const duplicates: string[] = []
   for (const name of input
-    .split(/[,;\n]/)
+    .split(/[,;\n]/u)
     .map((n) => n.trim())
     .filter(Boolean)) {
     if (known.has(name.toLowerCase())) {
@@ -99,7 +106,7 @@ export const removePlayer = (id: string) =>
 // Teams and roles
 
 export const allTeams = () => [...TEAMS, ...state.teams]
-export const teamById = (id: string) => allTeams().find((x) => x.id === id) ?? TEAMS[2]!
+export const teamById = (id: string) => allTeams().find((x) => x.id === id) ?? SOLO
 
 /** All roles, grouped by team. */
 export const allRoles = () => {
@@ -107,7 +114,7 @@ export const allRoles = () => {
   return allTeams().flatMap((team) => roles.filter((r) => r.team === team.id))
 }
 export const roleById = (id: string): Role =>
-  ROLES.find((r) => r.id === id) ?? state.roles.find((r) => r.id === id) ?? ROLES[0]!
+  ROLES.find((r) => r.id === id) ?? state.roles.find((r) => r.id === id) ?? PLAIN_VILLAGER
 
 export function addTeam(name: string, color: string): string {
   const id = `team-${newId()}`
@@ -117,10 +124,10 @@ export function addTeam(name: string, color: string): string {
 export const removeTeam = (id: string) => setState('teams', (ts) => ts.filter((x) => x.id !== id))
 
 /** Creates the role, or replaces it if the id exists. */
-export function saveRole(role: Omit<Role, 'id' | 'custom'> & { id?: string }) {
+export function saveRole(role: Omit<Role, 'id' | 'custom'> & { id?: string | undefined }) {
   const saved: Role = { ...role, id: role.id ?? `role-${newId()}`, custom: true }
   setState('roles', (rs) =>
-    role.id ? rs.map((r) => (r.id === role.id ? saved : r)) : [...rs, saved],
+    role.id === undefined ? [...rs, saved] : rs.map((r) => (r.id === role.id ? saved : r)),
   )
 }
 
@@ -147,30 +154,39 @@ export function changeCount(role: string, by: number) {
   next[role] = Math.max(0, (next[role] ?? 0) + by)
   if (!next[role]) delete next[role]
   const isSuggestion = sameCounts(next, setCounts(state.set, present().length))
-  setState(produce((s) => void (s.counts = isSuggestion ? null : next)))
+  setState(
+    produce((s) => {
+      s.counts = isSuggestion ? null : next
+    }),
+  )
 }
 
 // Game
 
-export function startGame() {
-  const dealt = counts()
-  const seats = deal(
-    present().map((p) => p.name),
-    dealt,
+function dealRoles(names: string[], dealt: Counts) {
+  const seats = deal(names, dealt)
+  setState(
+    produce((s) => {
+      s.game = { seats, dealt, phase: 'deal', current: 0 }
+    }),
   )
-  setState(produce((s) => void (s.game = { seats, dealt, phase: 'deal', current: 0 })))
+}
+
+export function startGame() {
+  dealRoles(
+    present().map((p) => p.name),
+    counts(),
+  )
 }
 
 /** Same people and same roles as the running game, dealt afresh. */
 export function dealAgain() {
   const game = unwrap(state).game
   if (!game) return
-  const dealt = { ...game.dealt }
-  const seats = deal(
+  dealRoles(
     game.seats.map((s) => s.name),
-    dealt,
+    { ...game.dealt },
   )
-  setState(produce((s) => void (s.game = { seats, dealt, phase: 'deal', current: 0 })))
 }
 
 export function endGame(next: 'players' | 'roles') {
@@ -196,14 +212,24 @@ export const showCardAgain = (seat: number) =>
     }),
   )
 
+const setPhase = (phase: Game['phase']) =>
+  setState(
+    produce((s) => {
+      if (s.game) s.game.phase = phase
+    }),
+  )
+
 /** Covers the overview, or leaves a card that is shown again. */
-export const hideRoles = () =>
-  setState(produce((s) => void (s.game && (s.game.phase = 'handover'))))
+export const hideRoles = () => setPhase('handover')
 
-export const openOverview = () =>
-  setState(produce((s) => void (s.game && (s.game.phase = 'overview'))))
+export const openOverview = () => setPhase('overview')
 
-export const updateSeat = (seat: number, change: (s: Seat) => void) =>
-  setState(produce((s) => void (s.game && change(s.game.seats[seat]!))))
+export const updateSeat = (index: number, change: (s: Seat) => void) =>
+  setState(
+    produce((s) => {
+      const seat = s.game?.seats[index]
+      if (seat) change(seat)
+    }),
+  )
 
 export { VILLAGER }

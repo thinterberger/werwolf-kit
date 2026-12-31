@@ -6,8 +6,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "bunx --bun vite",
-    "build": "tsc --noEmit && bunx --bun vite build",
+    "build": "bun check && bunx --bun vite build",
     "preview": "bunx --bun vite preview",
+    "verify": "bun check && bun fmt --check && bun lint",
     "test": "bun test src",
     "e2e": "bun e2e/run.ts"
   },

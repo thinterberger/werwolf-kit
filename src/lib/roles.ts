@@ -1,9 +1,11 @@
 import type { Role, Team } from './types'
 
+export const SOLO: Team = { id: 'solo', name: { de: 'Einzelgänger', en: 'Solo' }, color: '#8f6fd8' }
+
 export const TEAMS: Team[] = [
   { id: 'village', name: { de: 'Dorf', en: 'Village' }, color: '#3f9d6b' },
   { id: 'wolves', name: { de: 'Werwölfe', en: 'Werewolves' }, color: '#d64550' },
-  { id: 'solo', name: { de: 'Einzelgänger', en: 'Solo' }, color: '#8f6fd8' },
+  SOLO,
   { id: 'lovers', name: { de: 'Liebespaar', en: 'Lovers' }, color: '#e678ae' },
 ]
 
@@ -11,18 +13,20 @@ export const TEAM_COLORS = ['#2a9d9d', '#e08a3c', '#4a7fd6', '#93a83a', '#a9744f
 
 export const VILLAGER = 'villager'
 
-export const ROLES: Role[] = [
-  {
-    id: VILLAGER,
-    team: 'village',
-    icon: '🧑‍🌾',
-    night: null,
-    name: { de: 'Dorfbewohner', en: 'Villager' },
-    text: {
-      de: 'Du hast keine besondere Fähigkeit. Hör genau zu, diskutiere mit und stimmt die Werwölfe raus.',
-      en: 'You have no special power. Listen closely, join the discussion and help vote out the werewolves.',
-    },
+export const PLAIN_VILLAGER: Role = {
+  id: VILLAGER,
+  team: 'village',
+  icon: '🧑‍🌾',
+  night: null,
+  name: { de: 'Dorfbewohner', en: 'Villager' },
+  text: {
+    de: 'Du hast keine besondere Fähigkeit. Hör genau zu, diskutiere mit und stimmt die Werwölfe raus.',
+    en: 'You have no special power. Listen closely, join the discussion and help vote out the werewolves.',
   },
+}
+
+export const ROLES: Role[] = [
+  PLAIN_VILLAGER,
   {
     id: 'seer',
     team: 'village',

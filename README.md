@@ -16,11 +16,14 @@ New to the job? The overview has a short page on how a round works.
 
 ## Development
 
-You need [Bun](https://bun.sh).
+You need [Bun](https://bun.sh). Its built-in tools check the code, with strict rules set in
+`tsconfig.json` and `bunfig.toml`. The linter needs Bun 1.5 or newer, everything else also runs on 1.4.5.
 
 ```sh
 bun install
 bun run dev      # start locally
+bun run verify   # check types, formatting and lint rules
+bun fmt          # format the code
 bun run test     # test the rules
 bun run build    # build into dist/
 bun run e2e      # play through the build in Chrome or Chromium

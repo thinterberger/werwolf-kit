@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from 'solid-js'
 
 import { t, tr } from '../lib/i18n'
+import { must } from '../lib/must'
 import { aliveByTeam, teamsOf, wakeNumbers } from '../lib/rules'
 import {
   allRoles,
@@ -20,31 +21,32 @@ import { RoleList, Segments, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
 
 export function Overview() {
-  const game = state.game!
+  const game = must(state.game, 'a running game')
   const seats = () => game.seats
   const alive = createMemo(() => aliveByTeam(seats(), roleById))
   const wake = createMemo(() => wakeNumbers(seats().map((s) => roleById(s.role))))
 
-  const [selected, setSelected] = createSignal<number>()
+  const [selected, setSelected] = createSignal<{ index: number }>()
   const [panel, setPanel] = createSignal<'roles' | 'new' | 'help'>()
 
   const byNight = () => state.sort === 'night'
   const order = createMemo(() => {
-    const all = seats().map((_, i) => i)
-    if (!byNight()) return { awake: all, asleep: [] }
-    const num = (i: number) => wake().get(seats()[i]!.role)
+    // Wake-up numbers start at 1, so 0 means the role sleeps through the night.
+    const all = seats().map((seat, index) => ({ index, wakes: wake().get(seat.role) ?? 0 }))
+    const indexes = (list: typeof all) => list.map((x) => x.index)
+    if (!byNight()) return { awake: indexes(all), asleep: [] }
     return {
-      awake: all.filter((i) => num(i)).sort((a, b) => num(a)! - num(b)!),
-      asleep: all.filter((i) => !num(i)),
+      awake: indexes(all.filter((x) => x.wakes > 0).toSorted((a, b) => a.wakes - b.wakes)),
+      asleep: indexes(all.filter((x) => x.wakes === 0)),
     }
   })
 
   const Row = (props: { i: number }) => {
-    const seat = () => seats()[props.i]!
+    const seat = () => must(seats()[props.i], 'the player of this row')
     const role = () => roleById(seat().role)
     return (
       <li class="row seat" classList={{ dead: !seat().alive }}>
-        <button class="grow name" onClick={() => setSelected(props.i)}>
+        <button class="grow name" onClick={() => setSelected({ index: props.i })}>
           <Show when={byNight() && wake().get(seat().role)}>
             {(n) => (
               <span class="wake">
@@ -134,8 +136,8 @@ export function Overview() {
         </ul>
       </Show>
 
-      <Show when={selected() !== undefined && `seat-${selected()}`} keyed>
-        <SeatSheet index={selected()!} onClose={() => setSelected()} />
+      <Show when={selected()} keyed>
+        {(s) => <SeatSheet index={s.index} onClose={() => setSelected()} />}
       </Show>
 
       <Show when={panel() === 'roles'}>
@@ -177,7 +179,7 @@ export function Overview() {
 }
 
 function SeatSheet(props: { index: number; onClose: () => void }) {
-  const seat = () => state.game!.seats[props.index]!
+  const seat = () => must(state.game?.seats[props.index], 'the selected player')
   const role = () => roleById(seat().role)
   const toggleTeam = (id: string) =>
     updateSeat(props.index, (s) => {

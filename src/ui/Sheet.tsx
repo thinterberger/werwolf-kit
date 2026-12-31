@@ -16,6 +16,7 @@ export function Sheet(props: { title: JSX.Element; onClose: () => void; children
     ref.close()
   })
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- A tap next to the panel closes it. For keyboards, the browser does the same on Escape.
     <dialog
       ref={ref}
       aria-labelledby="sheet-title"

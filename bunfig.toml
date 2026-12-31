@@ -3,3 +3,78 @@ printWidth = 100
 semi = false
 singleQuote = true
 sortImports = true
+
+# `bun lint` needs Bun 1.5 or newer.
+[lint]
+typeAware = true
+maxWarnings = 0
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+pedantic = "error"
+perf = "error"
+
+[lint.rules]
+# Stricter than the categories above
+"eqeqeq" = "error"
+"no-console" = "error"
+"no-var" = "error"
+"import/no-cycle" = "error"
+"@typescript-eslint/ban-ts-comment" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-floating-promises" = "error"
+"@typescript-eslint/no-misused-promises" = "error"
+"@typescript-eslint/no-non-null-assertion" = "error"
+"@typescript-eslint/no-unnecessary-condition" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+
+# Accessibility. The categories only include these for React projects.
+"jsx-a11y/aria-props" = "error"
+"jsx-a11y/aria-proptypes" = "error"
+"jsx-a11y/aria-role" = "error"
+"jsx-a11y/aria-unsupported-elements" = "error"
+"jsx-a11y/click-events-have-key-events" = "error"
+"jsx-a11y/control-has-associated-label" = "error"
+"jsx-a11y/heading-has-content" = "error"
+"jsx-a11y/interactive-supports-focus" = "error"
+"jsx-a11y/label-has-associated-control" = "error"
+"jsx-a11y/no-aria-hidden-on-focusable" = "error"
+"jsx-a11y/no-autofocus" = "error"
+"jsx-a11y/no-interactive-element-to-noninteractive-role" = "error"
+"jsx-a11y/no-noninteractive-element-interactions" = "error"
+"jsx-a11y/no-noninteractive-element-to-interactive-role" = "error"
+"jsx-a11y/no-noninteractive-tabindex" = "error"
+"jsx-a11y/no-redundant-roles" = "error"
+"jsx-a11y/no-static-element-interactions" = "error"
+"jsx-a11y/role-has-required-aria-props" = "error"
+"jsx-a11y/role-supports-aria-props" = "error"
+"jsx-a11y/tabindex-no-positive" = "error"
+
+# Styles are imported for their effect.
+"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+# `() => close()` is fine, a returned void in a block is not.
+"@typescript-eslint/no-confusing-void-expression" = ["error", { ignoreArrowShorthand = true }]
+# Solid's setters return the new value, so every `onClick={() => setOpen(true)}` would be reported.
+"@typescript-eslint/strict-void-return" = "off"
+# Would ask for readonly versions of DOM events, component props and store drafts.
+"@typescript-eslint/prefer-readonly-parameter-types" = "off"
+# Components are mostly markup, so their length says little.
+"max-lines" = "off"
+"max-lines-per-function" = "off"
+
+[[lint.overrides]]
+files = ["src/**/*.tsx"]
+# Solid components keep their derived values inside, and refs are assigned by the compiler.
+rules = { "unicorn/consistent-function-scoping" = "off", "no-unassigned-vars" = "off" }
+
+[[lint.overrides]]
+files = ["*.test.ts", "e2e/**"]
+# A missing value should fail the test right there.
+rules = { "@typescript-eslint/no-non-null-assertion" = "off" }
+
+[[lint.overrides]]
+files = ["e2e/**"]
+# One phone, one step after the other, with the results in the terminal.
+rules = { "no-await-in-loop" = "off", "no-console" = "off", "max-depth" = "off" }
