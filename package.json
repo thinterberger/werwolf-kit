@@ -1,0 +1,25 @@
+{
+  "name": "werwolf-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "bunx --bun vite",
+    "build": "tsc --noEmit && bunx --bun vite build",
+    "preview": "bunx --bun vite preview",
+    "test": "bun test src",
+    "e2e": "bun e2e/run.ts"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.21"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-solid": "^2.11.17"
+  }
+}
