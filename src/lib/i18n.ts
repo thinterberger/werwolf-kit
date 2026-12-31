@@ -1,4 +1,5 @@
 import { createMemo, createRoot } from 'solid-js'
+
 import { state } from './store'
 import type { Lang, Text } from './types'
 
@@ -34,7 +35,8 @@ const en = {
   more: (role: string) => `One more: ${role}`,
   fewer: (role: string) => `One fewer: ${role}`,
   full: 'Every player has a role. Take one out to add another.',
-  tooMany: (n: number) => (n === 1 ? '1 role too many. Take one out.' : `${n} roles too many. Take some out.`),
+  tooMany: (n: number) =>
+    n === 1 ? '1 role too many. Take one out.' : `${n} roles too many. Take some out.`,
   noWolves: 'There are no werewolves in this game.',
   noWolvesAsk: 'Deal without werewolves?',
   changeRoles: 'Change roles',
@@ -99,7 +101,8 @@ const en = {
   rolesInPlay: 'Roles in play',
   changeRole: 'Change role',
   extraTeams: 'Extra teams',
-  extraTeamsHint: 'For lovers, for example: mark both of them here. They then also count in that team.',
+  extraTeamsHint:
+    'For lovers, for example: mark both of them here. They then also count in that team.',
   note: 'Note',
   notePlaceholder: 'Anything you want to remember',
   showCard: 'Show the card again',
@@ -171,7 +174,8 @@ const de: typeof en = {
   more: (role) => `Eine Rolle mehr: ${role}`,
   fewer: (role) => `Eine Rolle weniger: ${role}`,
   full: 'Alle haben eine Rolle. Nimm eine heraus, um eine andere hinzuzufügen.',
-  tooMany: (n) => (n === 1 ? '1 Rolle zu viel. Nimm eine heraus.' : `${n} Rollen zu viel. Nimm welche heraus.`),
+  tooMany: (n) =>
+    n === 1 ? '1 Rolle zu viel. Nimm eine heraus.' : `${n} Rollen zu viel. Nimm welche heraus.`,
   noWolves: 'In diesem Spiel gibt es keine Werwölfe.',
   noWolvesAsk: 'Ohne Werwölfe verteilen?',
   changeRoles: 'Rollen ändern',
@@ -236,7 +240,8 @@ const de: typeof en = {
   rolesInPlay: 'Rollen im Spiel',
   changeRole: 'Rolle ändern',
   extraTeams: 'Weitere Teams',
-  extraTeamsHint: 'Zum Beispiel für das Liebespaar: Markiere hier beide. Sie zählen dann auch in diesem Team.',
+  extraTeamsHint:
+    'Zum Beispiel für das Liebespaar: Markiere hier beide. Sie zählen dann auch in diesem Team.',
   note: 'Notiz',
   notePlaceholder: 'Was du dir merken willst',
   showCard: 'Karte noch einmal zeigen',

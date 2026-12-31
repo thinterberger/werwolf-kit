@@ -1,4 +1,5 @@
 import { type JSX, onCleanup, onMount } from 'solid-js'
+
 import { t } from '../lib/i18n'
 import { Close } from './icons'
 
@@ -15,7 +16,11 @@ export function Sheet(props: { title: JSX.Element; onClose: () => void; children
     ref.close()
   })
   return (
-    <dialog ref={ref} aria-labelledby="sheet-title" onClick={(e) => e.target === ref && ref.close()}>
+    <dialog
+      ref={ref}
+      aria-labelledby="sheet-title"
+      onClick={(e) => e.target === ref && ref.close()}
+    >
       <div class="sheet">
         <header>
           <h2 id="sheet-title" tabindex="-1" autofocus>

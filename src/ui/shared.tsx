@@ -1,4 +1,5 @@
 import { createSignal, For, type JSX, onCleanup, Show } from 'solid-js'
+
 import { lang, t, tr } from '../lib/i18n'
 import { allRoles, setState, state, teamById } from '../lib/store'
 import type { Counts } from '../lib/types'
@@ -27,7 +28,9 @@ export const RoleList = (props: { counts: Counts; withCounts: boolean }) => (
     <For each={allRoles().filter((r) => (props.counts[r.id] ?? 0) > 0)}>
       {(r) => (
         <li>
-          <span class="emoji" aria-hidden="true">{r.icon}</span>
+          <span class="emoji" aria-hidden="true">
+            {r.icon}
+          </span>
           <span>{tr(r.name)}</span>
           <Show when={props.withCounts}>
             <b>{props.counts[r.id]}</b>

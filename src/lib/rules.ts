@@ -7,11 +7,30 @@ export const BEST_MAX = 18
 
 /** Special roles per set, in order of importance, with the player count they start at. */
 const SPECIALS: Record<SetId, [role: string, from: number][]> = {
-  beginner: [['seer', 0], ['bodyguard', 8], ['hunter', 10]],
-  classic: [['seer', 0], ['witch', 0], ['hunter', 0], ['cupid', 8], ['girl', 10], ['bodyguard', 12]],
+  beginner: [
+    ['seer', 0],
+    ['bodyguard', 8],
+    ['hunter', 10],
+  ],
+  classic: [
+    ['seer', 0],
+    ['witch', 0],
+    ['hunter', 0],
+    ['cupid', 8],
+    ['girl', 10],
+    ['bodyguard', 12],
+  ],
   chaos: [
-    ['seer', 0], ['witch', 0], ['hunter', 0], ['jester', 0], ['cursed', 0],
-    ['cupid', 8], ['girl', 10], ['lonewolf', 10], ['bodyguard', 12], ['elder', 13],
+    ['seer', 0],
+    ['witch', 0],
+    ['hunter', 0],
+    ['jester', 0],
+    ['cursed', 0],
+    ['cupid', 8],
+    ['girl', 10],
+    ['lonewolf', 10],
+    ['bodyguard', 12],
+    ['elder', 13],
   ],
 }
 
@@ -23,7 +42,9 @@ export const wolvesFor = (players: number) => Math.max(1, Math.floor(players / 4
 /** Roles a set suggests for this many players, without the villagers that fill the rest. */
 export function setCounts(set: SetId, players: number): Counts {
   const wolves = wolvesFor(players)
-  const specials = SPECIALS[set].filter(([, from]) => players >= from).slice(0, Math.max(0, players - wolves))
+  const specials = SPECIALS[set]
+    .filter(([, from]) => players >= from)
+    .slice(0, Math.max(0, players - wolves))
   return { werewolf: wolves, ...Object.fromEntries(specials.map(([role]) => [role, 1])) }
 }
 
@@ -36,7 +57,9 @@ export const withVillagers = (counts: Counts, players: number): Counts => ({
 })
 
 export function sameCounts(a: Counts, b: Counts) {
-  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (a[k] ?? 0) === (b[k] ?? 0))
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(
+    (k) => (a[k] ?? 0) === (b[k] ?? 0),
+  )
 }
 
 /** Unbiased random integer below max. */
@@ -58,8 +81,11 @@ export function shuffle<T>(items: T[]): T[] {
 }
 
 export function deal(names: string[], counts: Counts): Seat[] {
-  const pile = Object.entries(counts).flatMap(([role, n]) => Array<string>(Math.max(0, n)).fill(role))
-  if (pile.length !== names.length) throw new Error(`${pile.length} roles for ${names.length} players`)
+  const pile = Object.entries(counts).flatMap(([role, n]) =>
+    Array<string>(Math.max(0, n)).fill(role),
+  )
+  if (pile.length !== names.length)
+    throw new Error(`${pile.length} roles for ${names.length} players`)
   const roles = shuffle(pile)
   return names.map((name, i) => ({ name, role: roles[i]!, extraTeams: [], alive: true, note: '' }))
 }
@@ -71,14 +97,19 @@ export const teamsOf = (seat: Seat, role: Role) => [...new Set([role.team, ...se
 export function aliveByTeam(seats: Seat[], roleOf: (id: string) => Role): Counts {
   const out: Counts = {}
   for (const seat of seats)
-    for (const team of teamsOf(seat, roleOf(seat.role))) out[team] = (out[team] ?? 0) + (seat.alive ? 1 : 0)
+    for (const team of teamsOf(seat, roleOf(seat.role)))
+      out[team] = (out[team] ?? 0) + (seat.alive ? 1 : 0)
   return out
 }
 
 /** Role id -> wake-up number (1, 2, 3, ...) among the given roles. */
 export function wakeNumbers(roles: Role[]): Map<string, number> {
-  const steps = [...new Set(roles.flatMap((r) => (r.night === null ? [] : [r.night])))].sort((a, b) => a - b)
-  return new Map(roles.flatMap((r) => (r.night === null ? [] : [[r.id, steps.indexOf(r.night) + 1] as const])))
+  const steps = [...new Set(roles.flatMap((r) => (r.night === null ? [] : [r.night])))].sort(
+    (a, b) => a - b,
+  )
+  return new Map(
+    roles.flatMap((r) => (r.night === null ? [] : [[r.id, steps.indexOf(r.night) + 1] as const])),
+  )
 }
 
 /** A night position directly after the given one (null = first of all). */

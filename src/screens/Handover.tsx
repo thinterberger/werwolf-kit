@@ -1,4 +1,5 @@
 import { createSignal, Show } from 'solid-js'
+
 import { t } from '../lib/i18n'
 import { openOverview } from '../lib/store'
 import { createHold, ignoreRelease } from '../ui/shared'
@@ -13,7 +14,9 @@ export function Handover() {
 
   return (
     <main class="handover">
-      <svg class="moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M42 6a27 27 0 1 0 16 38A22 22 0 0 1 42 6z" /></svg>
+      <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M42 6a27 27 0 1 0 16 38A22 22 0 0 1 42 6z" />
+      </svg>
       <h1>{t().handover}</h1>
       <p class="muted">{t().handoverText}</p>
       <button class="primary holdable" classList={{ holding: hold.holding() }} {...hold.handlers}>
@@ -24,8 +27,12 @@ export function Handover() {
         <Sheet title={t().areYouGm} onClose={() => setAsking(false)}>
           <p>{t().areYouGmText}</p>
           <div class="actions">
-            <button class="secondary" onClick={() => setAsking(false)}>{t().no}</button>
-            <button class="primary" onClick={openOverview}>{t().yesGm}</button>
+            <button class="secondary" onClick={() => setAsking(false)}>
+              {t().no}
+            </button>
+            <button class="primary" onClick={openOverview}>
+              {t().yesGm}
+            </button>
           </div>
         </Sheet>
       </Show>

@@ -1,7 +1,20 @@
 import { createMemo, createSignal, For, Show } from 'solid-js'
+
 import { t, tr } from '../lib/i18n'
 import { aliveByTeam, teamsOf, wakeNumbers } from '../lib/rules'
-import { allRoles, allTeams, dealAgain, endGame, hideRoles, roleById, setState, showCardAgain, state, teamById, updateSeat } from '../lib/store'
+import {
+  allRoles,
+  allTeams,
+  dealAgain,
+  endGame,
+  hideRoles,
+  roleById,
+  setState,
+  showCardAgain,
+  state,
+  teamById,
+  updateSeat,
+} from '../lib/store'
 import { Skull } from '../ui/icons'
 import { RoleList, Segments, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
@@ -33,12 +46,21 @@ export function Overview() {
       <li class="row seat" classList={{ dead: !seat().alive }}>
         <button class="grow name" onClick={() => setSelected(props.i)}>
           <Show when={byNight() && wake().get(seat().role)}>
-            {(n) => <span class="wake"><span aria-hidden="true">{n()}</span><span class="sr">{t().wakes(n())}</span></span>}
+            {(n) => (
+              <span class="wake">
+                <span aria-hidden="true">{n()}</span>
+                <span class="sr">{t().wakes(n())}</span>
+              </span>
+            )}
           </Show>
-          <span class="emoji" aria-hidden="true">{role().icon}</span>
+          <span class="emoji" aria-hidden="true">
+            {role().icon}
+          </span>
           <span class="who">
             <span class="person">{seat().name}</span>
-            <Show when={!seat().alive}><span class="sr">{t().dead}</span></Show>
+            <Show when={!seat().alive}>
+              <span class="sr">{t().dead}</span>
+            </Show>
             <small>
               <span>{tr(role().name)}</span>
               <For each={teamsOf(seat(), role())}>{(id) => <TeamTag id={id} />}</For>
@@ -62,21 +84,34 @@ export function Overview() {
   return (
     <main class="overview">
       <div class="topline">
-        <button class="link" onClick={hideRoles}>{t().hide}</button>
-        <button class="link" onClick={() => setPanel('new')}>{t().newGame}</button>
+        <button class="link" onClick={hideRoles}>
+          {t().hide}
+        </button>
+        <button class="link" onClick={() => setPanel('new')}>
+          {t().newGame}
+        </button>
       </div>
       <h1>{t().overview}</h1>
 
       <div class="tally" role="status">
         <b>{t().aliveOf(seats().filter((s) => s.alive).length, seats().length)}</b>
         <For each={allTeams().filter((x) => alive()[x.id] !== undefined)}>
-          {(x) => <TeamTag id={x.id}> <b>{alive()[x.id]}</b></TeamTag>}
+          {(x) => (
+            <TeamTag id={x.id}>
+              {' '}
+              <b>{alive()[x.id]}</b>
+            </TeamTag>
+          )}
         </For>
       </div>
 
       <div class="chips tools">
-        <button class="chip" onClick={() => setPanel('roles')}>{t().rolesInPlay}</button>
-        <button class="chip" onClick={() => setPanel('help')}>{t().help}</button>
+        <button class="chip" onClick={() => setPanel('roles')}>
+          {t().rolesInPlay}
+        </button>
+        <button class="chip" onClick={() => setPanel('help')}>
+          {t().help}
+        </button>
       </div>
 
       <Segments
@@ -128,8 +163,12 @@ export function Overview() {
         <Sheet title={t().newGame} onClose={() => setPanel()}>
           <p>{t().newGameText}</p>
           <div class="actions">
-            <button class="primary" onClick={dealAgain}>{t().sameAgain}</button>
-            <button class="secondary" onClick={() => endGame('players')}>{t().changeSetup}</button>
+            <button class="primary" onClick={dealAgain}>
+              {t().sameAgain}
+            </button>
+            <button class="secondary" onClick={() => endGame('players')}>
+              {t().changeSetup}
+            </button>
           </div>
         </Sheet>
       </Show>
@@ -142,14 +181,18 @@ function SeatSheet(props: { index: number; onClose: () => void }) {
   const role = () => roleById(seat().role)
   const toggleTeam = (id: string) =>
     updateSeat(props.index, (s) => {
-      s.extraTeams = s.extraTeams.includes(id) ? s.extraTeams.filter((x) => x !== id) : [...s.extraTeams, id]
+      s.extraTeams = s.extraTeams.includes(id)
+        ? s.extraTeams.filter((x) => x !== id)
+        : [...s.extraTeams, id]
     })
 
   return (
     <Sheet title={seat().name} onClose={props.onClose}>
       <div class="editor">
         <div class="role-text">
-          <span class="emoji big" aria-hidden="true">{role().icon}</span>
+          <span class="emoji big" aria-hidden="true">
+            {role().icon}
+          </span>
           <div>
             <strong>{tr(role().name)}</strong>
             <p>{tr(role().text)}</p>
@@ -162,7 +205,11 @@ function SeatSheet(props: { index: number; onClose: () => void }) {
           <div class="chips">
             <For each={allTeams().filter((x) => x.id !== 'solo' && x.id !== role().team)}>
               {(x) => (
-                <button class="chip" aria-pressed={seat().extraTeams.includes(x.id)} onClick={() => toggleTeam(x.id)}>
+                <button
+                  class="chip"
+                  aria-pressed={seat().extraTeams.includes(x.id)}
+                  onClick={() => toggleTeam(x.id)}
+                >
                   <TeamTag id={x.id} />
                 </button>
               )}
@@ -183,12 +230,19 @@ function SeatSheet(props: { index: number; onClose: () => void }) {
 
         <label>
           {t().changeRole}
-          <select value={seat().role} onChange={(e) => updateSeat(props.index, (s) => void (s.role = e.currentTarget.value))}>
+          <select
+            value={seat().role}
+            onChange={(e) => updateSeat(props.index, (s) => void (s.role = e.currentTarget.value))}
+          >
             <For each={allTeams().filter((x) => allRoles().some((r) => r.team === x.id))}>
               {(x) => (
                 <optgroup label={tr(teamById(x.id).name)}>
                   <For each={allRoles().filter((r) => r.team === x.id)}>
-                    {(r) => <option value={r.id} selected={r.id === seat().role}>{tr(r.name)}</option>}
+                    {(r) => (
+                      <option value={r.id} selected={r.id === seat().role}>
+                        {tr(r.name)}
+                      </option>
+                    )}
                   </For>
                 </optgroup>
               )}
@@ -196,7 +250,9 @@ function SeatSheet(props: { index: number; onClose: () => void }) {
           </select>
         </label>
 
-        <button class="secondary" onClick={() => showCardAgain(props.index)}>{t().showCard}</button>
+        <button class="secondary" onClick={() => showCardAgain(props.index)}>
+          {t().showCard}
+        </button>
       </div>
     </Sheet>
   )

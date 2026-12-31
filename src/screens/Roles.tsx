@@ -1,7 +1,20 @@
 import { createMemo, createSignal, For, Show } from 'solid-js'
+
 import { t, tr } from '../lib/i18n'
 import { SET_IDS } from '../lib/rules'
-import { allRoles, allTeams, changeCount, counts, pickSet, present, setState, setStep, startGame, state, VILLAGER } from '../lib/store'
+import {
+  allRoles,
+  allTeams,
+  changeCount,
+  counts,
+  pickSet,
+  present,
+  setState,
+  setStep,
+  startGame,
+  state,
+  VILLAGER,
+} from '../lib/store'
 import type { Counts, Role, SetId, Visibility } from '../lib/types'
 import { Back, Minus, Plus } from '../ui/icons'
 import { RoleEditor } from '../ui/RoleEditor'
@@ -19,7 +32,9 @@ export function Roles() {
     const before = counts()
     pickSet(set)
     const after = counts()
-    setChanges(Object.fromEntries(allRoles().map((r) => [r.id, (after[r.id] ?? 0) - (before[r.id] ?? 0)])))
+    setChanges(
+      Object.fromEntries(allRoles().map((r) => [r.id, (after[r.id] ?? 0) - (before[r.id] ?? 0)])),
+    )
   }
   const change = (id: string, by: number) => {
     setChanges({})
@@ -30,14 +45,19 @@ export function Roles() {
   const [editing, setEditing] = createSignal<Role | 'new'>()
 
   const teams = createMemo(() =>
-    allTeams().map((team) => ({
-      team,
-      roles: allRoles().filter((r) => r.team === team.id),
-      size: () => allRoles().reduce((s, r) => s + (r.team === team.id ? count(r.id) : 0), 0),
-    })).filter((g) => g.roles.length),
+    allTeams()
+      .map((team) => ({
+        team,
+        roles: allRoles().filter((r) => r.team === team.id),
+        size: () => allRoles().reduce((s, r) => s + (r.team === team.id ? count(r.id) : 0), 0),
+      }))
+      .filter((g) => g.roles.length),
   )
 
-  const wolves = () => teams().find((g) => g.team.id === 'wolves')?.size() ?? 0
+  const wolves = () =>
+    teams()
+      .find((g) => g.team.id === 'wolves')
+      ?.size() ?? 0
   const [confirming, setConfirming] = createSignal(false)
 
   const problem = () => {
@@ -67,7 +87,12 @@ export function Roles() {
 
       <div class="balance" aria-hidden="true">
         <For each={teams()}>
-          {(g) => <span style={{ '--team': g.team.color, 'flex-grow': g.size() }} classList={{ none: !g.size() }} />}
+          {(g) => (
+            <span
+              style={{ '--team': g.team.color, 'flex-grow': g.size() }}
+              classList={{ none: !g.size() }}
+            />
+          )}
         </For>
       </div>
 
@@ -75,14 +100,22 @@ export function Roles() {
         {(g) => (
           <section>
             <h2 class="group">
-              <TeamTag id={g.team.id}> <b>{g.size()}</b></TeamTag>
+              <TeamTag id={g.team.id}>
+                {' '}
+                <b>{g.size()}</b>
+              </TeamTag>
             </h2>
             <ul class="rows">
               <For each={g.roles}>
                 {(r) => (
                   <li class="row" classList={{ off: !count(r.id) }}>
-                    <button class="grow name" onClick={() => (r.custom ? setEditing(r) : setInfo(r))}>
-                      <span class="emoji" aria-hidden="true">{r.icon}</span>
+                    <button
+                      class="grow name"
+                      onClick={() => (r.custom ? setEditing(r) : setInfo(r))}
+                    >
+                      <span class="emoji" aria-hidden="true">
+                        {r.icon}
+                      </span>
                       <span>
                         {tr(r.name)}{' '}
                         <Show when={changes()[r.id]}>
@@ -93,14 +126,29 @@ export function Roles() {
                         </Show>
                       </span>
                     </button>
-                    <Show when={r.id !== VILLAGER} fallback={<output class="alone">{count(r.id)}</output>}>
-                      <div class="stepper"><button class="icon-btn" aria-label={t().fewer(tr(r.name))} disabled={!count(r.id)} onClick={() => change(r.id, -1)}>
-                        <Minus />
-                      </button>
-                      <output>{count(r.id)}</output>
-                      <button class="icon-btn" aria-label={t().more(tr(r.name))} disabled={free() <= 0} onClick={() => change(r.id, 1)}>
-                        <Plus />
-                      </button></div>
+                    <Show
+                      when={r.id !== VILLAGER}
+                      fallback={<output class="alone">{count(r.id)}</output>}
+                    >
+                      <div class="stepper">
+                        <button
+                          class="icon-btn"
+                          aria-label={t().fewer(tr(r.name))}
+                          disabled={!count(r.id)}
+                          onClick={() => change(r.id, -1)}
+                        >
+                          <Minus />
+                        </button>
+                        <output>{count(r.id)}</output>
+                        <button
+                          class="icon-btn"
+                          aria-label={t().more(tr(r.name))}
+                          disabled={free() <= 0}
+                          onClick={() => change(r.id, 1)}
+                        >
+                          <Plus />
+                        </button>
+                      </div>
                     </Show>
                   </li>
                 )}
@@ -110,7 +158,9 @@ export function Roles() {
         )}
       </For>
 
-      <button class="secondary wide" onClick={() => setEditing('new')}>{t().newRole}</button>
+      <button class="secondary wide" onClick={() => setEditing('new')}>
+        {t().newRole}
+      </button>
 
       <section class="setting">
         <h2>{t().visibility}</h2>
@@ -128,23 +178,45 @@ export function Roles() {
 
       <footer class="bar">
         <Show when={problem()}>
-          <p class="hint" role="status">{problem()}</p>
+          <p class="hint" role="status">
+            {problem()}
+          </p>
         </Show>
-        <button class="primary" disabled={free() < 0} onClick={() => (wolves() ? startGame() : setConfirming(true))}>{t().deal}</button>
+        <button
+          class="primary"
+          disabled={free() < 0}
+          onClick={() => (wolves() ? startGame() : setConfirming(true))}
+        >
+          {t().deal}
+        </button>
       </footer>
 
       <Show when={confirming()}>
         <Sheet title={t().noWolvesAsk} onClose={() => setConfirming(false)}>
           <p>{t().noWolves}</p>
           <div class="actions">
-            <button class="primary" onClick={() => setConfirming(false)}>{t().changeRoles}</button>
-            <button class="secondary" onClick={startGame}>{t().dealAnyway}</button>
+            <button class="primary" onClick={() => setConfirming(false)}>
+              {t().changeRoles}
+            </button>
+            <button class="secondary" onClick={startGame}>
+              {t().dealAnyway}
+            </button>
           </div>
         </Sheet>
       </Show>
       <Show when={info()} keyed>
         {(r) => (
-          <Sheet title={<><span class="emoji" aria-hidden="true">{r.icon}</span> {tr(r.name)}</>} onClose={() => setInfo()}>
+          <Sheet
+            title={
+              <>
+                <span class="emoji" aria-hidden="true">
+                  {r.icon}
+                </span>{' '}
+                {tr(r.name)}
+              </>
+            }
+            onClose={() => setInfo()}
+          >
             <TeamTag id={r.team} />
             <p>{tr(r.text)}</p>
           </Sheet>

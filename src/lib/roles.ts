@@ -13,7 +13,10 @@ export const VILLAGER = 'villager'
 
 export const ROLES: Role[] = [
   {
-    id: VILLAGER, team: 'village', icon: '🧑‍🌾', night: null,
+    id: VILLAGER,
+    team: 'village',
+    icon: '🧑‍🌾',
+    night: null,
     name: { de: 'Dorfbewohner', en: 'Villager' },
     text: {
       de: 'Du hast keine besondere Fähigkeit. Hör genau zu, diskutiere mit und stimmt die Werwölfe raus.',
@@ -21,7 +24,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'seer', team: 'village', icon: '🔮', night: 40,
+    id: 'seer',
+    team: 'village',
+    icon: '🔮',
+    night: 40,
     name: { de: 'Seherin', en: 'Seer' },
     text: {
       de: 'Zeig jede Nacht auf eine Person. Die Spielleitung verrät dir, ob sie ein Werwolf ist.',
@@ -29,7 +35,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'witch', team: 'village', icon: '🧪', night: 50,
+    id: 'witch',
+    team: 'village',
+    icon: '🧪',
+    night: 50,
     name: { de: 'Hexe', en: 'Witch' },
     text: {
       de: 'Du hast zwei Tränke, jeden nur einmal: Einer rettet das Opfer der Werwölfe, der andere tötet eine Person.',
@@ -37,7 +46,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'hunter', team: 'village', icon: '🏹', night: null,
+    id: 'hunter',
+    team: 'village',
+    icon: '🏹',
+    night: null,
     name: { de: 'Jäger', en: 'Hunter' },
     text: {
       de: 'Wenn du stirbst, wählst du sofort eine Person, die mit dir stirbt.',
@@ -45,7 +57,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'bodyguard', team: 'village', icon: '🛡️', night: 20,
+    id: 'bodyguard',
+    team: 'village',
+    icon: '🛡️',
+    night: 20,
     name: { de: 'Leibwächter', en: 'Bodyguard' },
     text: {
       de: 'Beschütze jede Nacht eine Person vor den Werwölfen, aber nie zweimal hintereinander dieselbe.',
@@ -53,7 +68,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'cupid', team: 'village', icon: '💘', night: 10,
+    id: 'cupid',
+    team: 'village',
+    icon: '💘',
+    night: 10,
     name: { de: 'Amor', en: 'Cupid' },
     text: {
       de: 'Wähle in der ersten Nacht zwei Personen, die sich verlieben. Stirbt eine, stirbt auch die andere.',
@@ -61,7 +79,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'girl', team: 'village', icon: '👧', night: null,
+    id: 'girl',
+    team: 'village',
+    icon: '👧',
+    night: null,
     name: { de: 'Kleines Mädchen', en: 'Little Girl' },
     text: {
       de: 'Du darfst heimlich blinzeln, während die Werwölfe wach sind. Lass dich nicht erwischen.',
@@ -69,7 +90,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'elder', team: 'village', icon: '🧓', night: null,
+    id: 'elder',
+    team: 'village',
+    icon: '🧓',
+    night: null,
     name: { de: 'Dorfältester', en: 'Elder' },
     text: {
       de: 'Den ersten Angriff der Werwölfe überlebst du. Erst der zweite tötet dich.',
@@ -77,7 +101,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'cursed', team: 'village', icon: '🌘', night: null,
+    id: 'cursed',
+    team: 'village',
+    icon: '🌘',
+    night: null,
     name: { de: 'Verfluchter', en: 'Cursed' },
     text: {
       de: 'Du gehörst zum Dorf. Greifen dich die Werwölfe an, stirbst du nicht, sondern wirst einer von ihnen.',
@@ -85,7 +112,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'werewolf', team: 'wolves', icon: '🐺', night: 30,
+    id: 'werewolf',
+    team: 'wolves',
+    icon: '🐺',
+    night: 30,
     name: { de: 'Werwolf', en: 'Werewolf' },
     text: {
       de: 'Einigt euch jede Nacht auf ein Opfer. Am Tag tust du so, als wärst du unschuldig.',
@@ -93,7 +123,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'jester', team: 'solo', icon: '🃏', night: null,
+    id: 'jester',
+    team: 'solo',
+    icon: '🃏',
+    night: null,
     name: { de: 'Narr', en: 'Jester' },
     text: {
       de: 'Du gewinnst, wenn das Dorf dich rauswählt. Mach dich verdächtig, aber nicht zu auffällig.',
@@ -101,7 +134,10 @@ export const ROLES: Role[] = [
     },
   },
   {
-    id: 'lonewolf', team: 'solo', icon: '🐾', night: 30,
+    id: 'lonewolf',
+    team: 'solo',
+    icon: '🐾',
+    night: 30,
     name: { de: 'Einsamer Wolf', en: 'Lone Wolf' },
     text: {
       de: 'Du wachst und jagst mit den Werwölfen, gewinnst aber nur, wenn du als Letzter übrig bleibst.',
@@ -111,6 +147,28 @@ export const ROLES: Role[] = [
 ]
 
 export const ROLE_ICONS = [
-  '🧛', '🧙', '🧟', '👻', '🧝', '🥷', '👑', '🕵️', '🧑‍⚕️', '🧑‍🍳', '🤡', '😈',
-  '🐻', '🦊', '🐦‍⬛', '🐍', '🔪', '🔥', '🪄', '🎵', '💰', '⚖️', '🌙', '⭐',
+  '🧛',
+  '🧙',
+  '🧟',
+  '👻',
+  '🧝',
+  '🥷',
+  '👑',
+  '🕵️',
+  '🧑‍⚕️',
+  '🧑‍🍳',
+  '🤡',
+  '😈',
+  '🐻',
+  '🦊',
+  '🐦‍⬛',
+  '🐍',
+  '🔪',
+  '🔥',
+  '🪄',
+  '🎵',
+  '💰',
+  '⚖️',
+  '🌙',
+  '⭐',
 ]

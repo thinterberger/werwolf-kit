@@ -1,4 +1,5 @@
 import { createSignal, Show } from 'solid-js'
+
 import { t, tr } from '../lib/i18n'
 import { endGame, hideRoles, nextReveal, roleById, state } from '../lib/store'
 import { createHold, RoleList, showsCounts, TeamTag } from '../ui/shared'
@@ -34,9 +35,20 @@ function Card() {
   return (
     <main class="reveal">
       <div class="topline">
-        <span class="muted">{isAgain ? t().again : t().progress(index + 1, game.seats.length)}</span>
-        <Show when={isAgain} fallback={<button class="link" onClick={() => setStopping(true)}>{t().stopDeal}</button>}>
-          <button class="link" onClick={hideRoles}>{t().cancel}</button>
+        <span class="muted">
+          {isAgain ? t().again : t().progress(index + 1, game.seats.length)}
+        </span>
+        <Show
+          when={isAgain}
+          fallback={
+            <button class="link" onClick={() => setStopping(true)}>
+              {t().stopDeal}
+            </button>
+          }
+        >
+          <button class="link" onClick={hideRoles}>
+            {t().cancel}
+          </button>
         </Show>
       </div>
       <p class="pass">{t().passTo}</p>
@@ -61,13 +73,17 @@ function Card() {
           when={visible()}
           fallback={
             <div class="face">
-              <svg class="moon" viewBox="0 0 64 64" aria-hidden="true"><path d="M42 6a27 27 0 1 0 16 38A22 22 0 0 1 42 6z" /></svg>
+              <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M42 6a27 27 0 1 0 16 38A22 22 0 0 1 42 6z" />
+              </svg>
               <p class="muted">{t().onlyYou(seat.name)}</p>
             </div>
           }
         >
           <div class="face" aria-live="assertive">
-            <span class="emoji big" aria-hidden="true">{role.icon}</span>
+            <span class="emoji big" aria-hidden="true">
+              {role.icon}
+            </span>
             <p class="muted">{t().youAre}</p>
             <strong>{tr(role.name)}</strong>
             <TeamTag id={role.team} />
@@ -94,8 +110,12 @@ function Card() {
         <Sheet title={t().stopDealAsk} onClose={() => setStopping(false)}>
           <p>{t().stopDealText}</p>
           <div class="actions">
-            <button class="secondary" onClick={() => setStopping(false)}>{t().keepDealing}</button>
-            <button class="primary" onClick={() => endGame('roles')}>{t().stopDeal}</button>
+            <button class="secondary" onClick={() => setStopping(false)}>
+              {t().keepDealing}
+            </button>
+            <button class="primary" onClick={() => endGame('roles')}>
+              {t().stopDeal}
+            </button>
           </div>
         </Sheet>
       </Show>

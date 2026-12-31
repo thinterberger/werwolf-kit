@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
-import solid from 'vite-plugin-solid'
 import { VitePWA } from 'vite-plugin-pwa'
+import solid from 'vite-plugin-solid'
 
 export default defineConfig({
   // Relative paths, so the build works under any folder (GitHub Pages, own server, ...).
@@ -26,7 +26,12 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
       },
     }),

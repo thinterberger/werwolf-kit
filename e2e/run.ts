@@ -1,19 +1,44 @@
 // Plays through the built app in a phone-sized browser. Run: bun run build && bun run e2e
 // Set SHOTS=<folder> to also save screenshots.
 import { strict as assert } from 'node:assert'
+
 import type { Page } from 'playwright-core'
+
 import { launch } from './browser'
 
 const PORT = 4179
 const URL = `http://localhost:${PORT}/`
 const shots = process.env.SHOTS
-const server = Bun.spawn(['bunx', '--bun', 'vite', 'preview', '--port', String(PORT), '--strictPort'], { stdout: 'ignore', stderr: 'inherit' })
-for (let i = 0; i < 50 && !(await fetch(URL).then((r) => r.ok, () => false)); i++) await Bun.sleep(100)
+const server = Bun.spawn(
+  ['bunx', '--bun', 'vite', 'preview', '--port', String(PORT), '--strictPort'],
+  { stdout: 'ignore', stderr: 'inherit' },
+)
+for (
+  let i = 0;
+  i < 50 &&
+  !(await fetch(URL).then(
+    (r) => r.ok,
+    () => false,
+  ));
+  i++
+)
+  await Bun.sleep(100)
 
 const browser = await launch()
 const errors: string[] = []
-const phone = async (locale: string, colorScheme: 'dark' | 'light', size = { width: 390, height: 844 }) => {
-  const context = await browser.newContext({ locale, colorScheme, viewport: size, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })
+const phone = async (
+  locale: string,
+  colorScheme: 'dark' | 'light',
+  size = { width: 390, height: 844 },
+) => {
+  const context = await browser.newContext({
+    locale,
+    colorScheme,
+    viewport: size,
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+  })
   const page = await context.newPage()
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
@@ -23,9 +48,13 @@ const phone = async (locale: string, colorScheme: 'dark' | 'light', size = { wid
 const shot = async (page: Page, name: string) => {
   if (shots) await page.screenshot({ path: `${shots}/${name}.png` })
 }
-const btn = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+const btn = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' })
 const noSideScroll = async (page: Page, where: string) =>
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} scrolls sideways`)
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    `${where} scrolls sideways`,
+  )
 const hold = async (page: Page, selector: string, ms: number, during?: () => Promise<void>) => {
   const box = (await page.locator(selector).boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height - 20)
@@ -38,7 +67,18 @@ const step = (name: string) => console.log(`✓ ${name}`)
 
 try {
   const page = await phone('en-US', 'dark')
-  const names = ['Anna', 'Ben', 'Clara', 'David', 'Emma', 'Felix', 'Greta', 'Hannes', 'Ida', 'Jonas']
+  const names = [
+    'Anna',
+    'Ben',
+    'Clara',
+    'David',
+    'Emma',
+    'Felix',
+    'Greta',
+    'Hannes',
+    'Ida',
+    'Jonas',
+  ]
 
   // Players
   assert.ok(await btn(page, 'Choose roles').isDisabled())
@@ -55,9 +95,13 @@ try {
   step('players: add several, refuse duplicates, untick')
 
   // Roles and sets
-  const row = (name: string) => page.locator('.row').filter({ has: page.getByRole('button', { name: new RegExp(`^${name}`) }) })
+  const row = (name: string) =>
+    page.locator('.row').filter({ has: page.getByRole('button', { name: new RegExp(`^${name}`) }) })
   const count = async (name: string) => Number(await row(name).locator('output').innerText())
-  assert.deepEqual([await count('Werewolf'), await count('Cupid'), await count('Villager')], [2, 1, 3])
+  assert.deepEqual(
+    [await count('Werewolf'), await count('Cupid'), await count('Villager')],
+    [2, 1, 3],
+  )
   await btn(page, 'Chaos').click()
   assert.equal(await count('Jester'), 1)
   assert.equal(await row('Jester').locator('.change').innerText(), '+1')
@@ -81,11 +125,17 @@ try {
   await page.getByLabel('Night order').selectOption({ label: 'After Werewolf, Lone Wolf' })
   await shot(page, '3-editor')
   await btn(page, 'Save').click()
-  assert.ok(await page.getByRole('heading', { name: /^Vampires/ }).isVisible(), 'the typed team is created on save')
+  assert.ok(
+    await page.getByRole('heading', { name: /^Vampires/ }).isVisible(),
+    'the typed team is created on save',
+  )
   await btn(page, 'One more: Vampire').click()
   assert.equal(await count('Villager'), 2)
   await row('Vampire').getByRole('button').first().click()
-  assert.equal(await page.getByLabel('Night order').locator('option:checked').innerText(), 'After Werewolf, Lone Wolf')
+  assert.equal(
+    await page.getByLabel('Night order').locator('option:checked').innerText(),
+    'After Werewolf, Lone Wolf',
+  )
   await page.keyboard.press('Escape')
   step('custom role: own team, night order, survives editing')
 
@@ -105,12 +155,18 @@ try {
       dealt[name] = await page.locator('.face strong').innerText()
       if (i === 0) await shot(page, '5-reveal-open')
     })
-    assert.equal(await page.locator('.face strong').count(), 0, 'role leaves the page after letting go')
+    assert.equal(
+      await page.locator('.face strong').count(),
+      0,
+      'role leaves the page after letting go',
+    )
     if (i === 4) {
       await page.reload()
       await page.getByRole('heading', { name, exact: true }).waitFor()
       assert.equal(await page.locator('.face strong').count(), 0)
-      await hold(page, '.card', 320, async () => assert.equal(await page.locator('.face strong').innerText(), dealt[name]))
+      await hold(page, '.card', 320, async () =>
+        assert.equal(await page.locator('.face strong').innerText(), dealt[name]),
+      )
     }
     await next.click()
   }
@@ -136,7 +192,8 @@ try {
   // Overview
   const details = (name: string) => seat(name).locator('.name').click()
   const seat = (name: string) => page.locator('.seat').filter({ hasText: name })
-  for (const name of names) assert.ok((await seat(name).innerText()).includes(dealt[name]!), `${name} shows ${dealt[name]}`)
+  for (const name of names)
+    assert.ok((await seat(name).innerText()).includes(dealt[name]!), `${name} shows ${dealt[name]}`)
   const wolf = names.find((n) => dealt[n] === 'Werewolf')!
   const seer = names.find((n) => dealt[n] === 'Seer')!
   const tallyText = () => page.locator('.tally').innerText()
@@ -174,7 +231,10 @@ try {
   await btn(page, 'Close').click()
   await btn(page, 'By night order').click()
   const order = (await page.locator('.seat .wake').allInnerTexts()).map(Number)
-  assert.deepEqual(order, [...order].sort((a, b) => a - b))
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+  )
   assert.ok(await page.getByText('Don’t wake up').isVisible())
   await page.evaluate(() => scrollTo(0, 0))
   await shot(page, '9-overview-night')
@@ -200,7 +260,9 @@ try {
   // Show one card again, then through the handover again
   await details(villager)
   await btn(page, 'Show the card again').click()
-  await hold(page, '.card', 320, async () => assert.equal(await page.locator('.face strong').innerText(), 'Werewolf'))
+  await hold(page, '.card', 320, async () =>
+    assert.equal(await page.locator('.face strong').innerText(), 'Werewolf'),
+  )
   await btn(page, 'Done').click()
   await hold(page, '.holdable', 1100)
   await btn(page, 'Yes, open the overview').click()
@@ -234,7 +296,11 @@ try {
 
   // German, light, small phone, large group with long names
   const de = await phone('de-AT', 'light', { width: 320, height: 568 })
-  await de.getByLabel('Name hinzufügen').fill(Array.from({ length: 18 }, (_, i) => (i ? `Person ${i}` : 'Maximiliana-Alexandra')).join(','))
+  await de
+    .getByLabel('Name hinzufügen')
+    .fill(
+      Array.from({ length: 18 }, (_, i) => (i ? `Person ${i}` : 'Maximiliana-Alexandra')).join(','),
+    )
   await de.keyboard.press('Enter')
   await shot(de, 'de-1-players')
   await noSideScroll(de, 'German players')
@@ -286,22 +352,39 @@ try {
       set: 'chaos',
       sort: 'night',
       game: phase && {
-        seats: people.map((name, i) => ({ name, role: roles[i], extraTeams: i < 2 ? ['lovers'] : [], alive: i !== 1, note: '' })),
+        seats: people.map((name, i) => ({
+          name,
+          role: roles[i],
+          extraTeams: i < 2 ? ['lovers'] : [],
+          alive: i !== 1,
+          note: '',
+        })),
         dealt: Object.fromEntries(roles.map((x) => [x, 1])),
         phase,
         current: 3,
       },
     })
-  for (const [width, height] of [[320, 568], [360, 640], [390, 844]] as const)
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [390, 844],
+  ] as const)
     for (const percent of [100, 115, 130, 160])
       for (const locale of ['de', 'en']) {
         const where = `${width}x${height}, ${percent}%, ${locale}`
-        const context = await browser.newContext({ locale, viewport: { width, height }, isMobile: true, hasTouch: true })
+        const context = await browser.newContext({
+          locale,
+          viewport: { width, height },
+          isMobile: true,
+          hasTouch: true,
+        })
         const p = await context.newPage()
         p.setDefaultTimeout(5000)
         const cdp = await context.newCDPSession(p)
         await cdp.send('Page.enable')
-        await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round((16 * percent) / 100) } })
+        await cdp.send('Page.setFontSizes', {
+          fontSizes: { standard: Math.round((16 * percent) / 100) },
+        })
         const load = async (phase: string) => {
           await p.goto(URL)
           await p.evaluate((json) => {
@@ -310,10 +393,18 @@ try {
           }, save(phase))
           await p.reload()
         }
-        const touch = async (selector: string, at: number, ms: number, during?: () => Promise<void>) => {
+        const touch = async (
+          selector: string,
+          at: number,
+          ms: number,
+          during?: () => Promise<void>,
+        ) => {
           await p.locator(selector).scrollIntoViewIfNeeded()
           const box = (await p.locator(selector).boundingBox())!
-          const point = { x: box.x + box.width / 2, y: Math.min(box.y + box.height * at, height - 2) }
+          const point = {
+            x: box.x + box.width / 2,
+            y: Math.min(box.y + box.height * at, height - 2),
+          }
           await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
           await p.waitForTimeout(ms)
           await during?.()
@@ -321,15 +412,24 @@ try {
           await p.waitForTimeout(420)
         }
         const fits = async (screen: string) => {
-          assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${screen} scrolls sideways (${where})`)
+          assert.ok(
+            await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            `${screen} scrolls sideways (${where})`,
+          )
           // Texts of one short word must not be broken apart, and nothing may cover them.
           const broken = await p.evaluate(() =>
-            [...document.querySelectorAll('.row .person, .row .grow > span:not(.emoji):not(.who):not(.wake)')].flatMap((el) => {
+            [
+              ...document.querySelectorAll(
+                '.row .person, .row .grow > span:not(.emoji):not(.who):not(.wake)',
+              ),
+            ].flatMap((el) => {
               const node = [...el.childNodes].find((n) => n.textContent?.trim())!
               const range = document.createRange()
               range.selectNodeContents(node)
               const word = node.textContent!.trim()
-              return word.length <= 8 && !word.includes(' ') && range.getClientRects().length > 1 ? [word] : []
+              return word.length <= 8 && !word.includes(' ') && range.getClientRects().length > 1
+                ? [word]
+                : []
             }),
           )
           assert.deepEqual(broken, [], `${screen}: broken words (${where})`)
@@ -343,7 +443,10 @@ try {
         await load('deal')
         await touch('.hold', 0.5, 320, async () => {
           const text = (await p.locator('.face p:last-child').boundingBox())!
-          assert.ok(text.y >= 0 && text.y + text.height <= height, `the role text is visible while holding (${where})`)
+          assert.ok(
+            text.y >= 0 && text.y + text.height <= height,
+            `the role text is visible while holding (${where})`,
+          )
           if (percent === 160) await shot(p, `big-card-${width}-${locale}`)
         })
         assert.ok(await p.locator('.bar .primary').isEnabled(), `the label can be held (${where})`)
@@ -351,8 +454,16 @@ try {
         await load('overview')
         for (const at of [0.15, 0.5, 0.85]) {
           await touch('.holdable', at, 1250)
-          assert.equal(await p.locator('.overview').count(), 0, `release opened the overview (${where})`)
-          assert.equal(await p.locator('dialog[open]').count(), 1, `release closed the question (${where})`)
+          assert.equal(
+            await p.locator('.overview').count(),
+            0,
+            `release opened the overview (${where})`,
+          )
+          assert.equal(
+            await p.locator('dialog[open]').count(),
+            1,
+            `release closed the question (${where})`,
+          )
           await p.locator('dialog .secondary').tap()
           assert.equal(await p.locator('dialog[open]').count(), 0)
         }

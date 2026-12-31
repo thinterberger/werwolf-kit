@@ -28,13 +28,13 @@ bun run e2e      # play through the build in Chrome or Chromium
 
 `dist/` is a static website that runs from any folder on any web host.
 
-| Where | What |
-|---|---|
+| Where              | What                                                   |
+| ------------------ | ------------------------------------------------------ |
 | `src/lib/roles.ts` | Built-in roles and teams, with texts in both languages |
-| `src/lib/rules.ts` | Sets, dealing, counting and night order |
-| `src/lib/i18n.ts` | All interface texts |
-| `src/lib/store.ts` | App state, saved in the browser |
-| `src/screens/` | The screens, one file each |
+| `src/lib/rules.ts` | Sets, dealing, counting and night order                |
+| `src/lib/i18n.ts`  | All interface texts                                    |
+| `src/lib/store.ts` | App state, saved in the browser                        |
+| `src/screens/`     | The screens, one file each                             |
 
 ## Publishing
 

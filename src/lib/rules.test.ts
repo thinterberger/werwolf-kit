@@ -1,17 +1,38 @@
 import { describe, expect, test } from 'bun:test'
+
 import { ROLES, TEAMS, VILLAGER } from './roles'
-import { aliveByTeam, deal, nightAfter, sameCounts, SET_IDS, setCounts, sum, wakeNumbers, withVillagers, wolvesFor } from './rules'
+import {
+  aliveByTeam,
+  deal,
+  nightAfter,
+  sameCounts,
+  SET_IDS,
+  setCounts,
+  sum,
+  wakeNumbers,
+  withVillagers,
+  wolvesFor,
+} from './rules'
 import type { Role, Seat } from './types'
 
 const role = (id: string) => ROLES.find((r) => r.id === id)!
-const seat = (r: string, extra: Partial<Seat> = {}): Seat => ({ name: r, role: r, extraTeams: [], alive: true, note: '', ...extra })
+const seat = (r: string, extra: Partial<Seat> = {}): Seat => ({
+  name: r,
+  role: r,
+  extraTeams: [],
+  alive: true,
+  note: '',
+  ...extra,
+})
 
 describe('roles', () => {
   test('12 unique roles with a known team and both languages', () => {
     expect(new Set(ROLES.map((r) => r.id)).size).toBe(12)
     for (const r of ROLES) {
       expect(TEAMS.some((t) => t.id === r.team)).toBe(true)
-      for (const text of [r.name, r.text]) for (const lang of ['de', 'en'] as const) expect((text as Record<string, string>)[lang]).toBeTruthy()
+      for (const text of [r.name, r.text])
+        for (const lang of ['de', 'en'] as const)
+          expect((text as Record<string, string>)[lang]).toBeTruthy()
     }
   })
 })
@@ -57,7 +78,8 @@ describe('dealing', () => {
   })
   test('every seat is equally likely to be the werewolf', () => {
     const hits = names.map(() => 0)
-    for (let i = 0; i < 12000; i++) hits[deal(names, { werewolf: 1, [VILLAGER]: 5 }).findIndex((s) => s.role === 'werewolf')]!++
+    for (let i = 0; i < 12000; i++)
+      hits[deal(names, { werewolf: 1, [VILLAGER]: 5 }).findIndex((s) => s.role === 'werewolf')]!++
     for (const h of hits) expect(Math.abs(h - 2000)).toBeLessThan(250)
   })
 })
@@ -80,7 +102,11 @@ describe('overview', () => {
     expect(Object.fromEntries(n)).toEqual({ cupid: 1, werewolf: 2, lonewolf: 2, witch: 3 })
   })
   test('a custom role can be placed first, between and last', () => {
-    const at = (after: number | null): Role => ({ ...role(VILLAGER), id: 'x', night: nightAfter(ROLES, after) })
+    const at = (after: number | null): Role => ({
+      ...role(VILLAGER),
+      id: 'x',
+      night: nightAfter(ROLES, after),
+    })
     const num = (r: Role) => wakeNumbers([...ROLES, r]).get('x')
     expect(num(at(null))).toBe(1)
     expect(num(at(30))).toBe(4)

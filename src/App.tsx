@@ -1,4 +1,5 @@
 import { createEffect, Match, Switch } from 'solid-js'
+
 import { lang } from './lib/i18n'
 import { state, step } from './lib/store'
 import { Handover } from './screens/Handover'

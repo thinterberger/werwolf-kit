@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js'
+
 import { t } from '../lib/i18n'
 import { BEST_MAX, BEST_MIN, MIN_PLAYERS } from '../lib/rules'
 import { addPlayers, present, removePlayer, setStep, state, togglePlayer } from '../lib/store'
@@ -38,7 +39,9 @@ export function Players() {
           autocapitalize="words"
           enterkeyhint="done"
         />
-        <button class="secondary" aria-label={t().add} disabled={!name().trim()}><Plus /></button>
+        <button class="secondary" aria-label={t().add} disabled={!name().trim()}>
+          <Plus />
+        </button>
       </form>
       <p class="hint" role="status">
         <For each={duplicates()}>{(d) => <span>{t().duplicate(d)} </span>}</For>
@@ -53,7 +56,11 @@ export function Players() {
                   <input type="checkbox" checked={p.present} onChange={() => togglePlayer(p.id)} />
                   <span>{p.name}</span>
                 </label>
-                <button class="icon-btn quiet" aria-label={t().remove(p.name)} onClick={() => removePlayer(p.id)}>
+                <button
+                  class="icon-btn quiet"
+                  aria-label={t().remove(p.name)}
+                  onClick={() => removePlayer(p.id)}
+                >
                   <Close />
                 </button>
               </li>
