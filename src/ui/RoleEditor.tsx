@@ -47,6 +47,8 @@ export function RoleEditor(props: { role?: Role; onClose: () => void }) {
   const save = (e: Event) => {
     e.preventDefault()
     if (!name().trim()) return
+    // A team that was typed but not created yet is meant to be used.
+    if (teamForm() && teamName().trim()) createTeam()
     const position = () => {
       if (night() === 'never') return null
       if (old && night() === startNight) return old.night

@@ -106,4 +106,27 @@ export function createHold(ms: number, onHeld: () => void) {
   return { holding, handlers }
 }
 
+/**
+ * Something may open under the finger that is still holding. Until that finger is gone,
+ * its release must not count as a tap on whatever is there now.
+ */
+export function ignoreRelease() {
+  const block = (e: Event) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  const ends = ['pointerup', 'pointercancel', 'touchend', 'keyup'] as const
+  const stop = () => {
+    window.removeEventListener('click', block, true)
+    window.removeEventListener('pointerdown', stop, true)
+    for (const type of ends) window.removeEventListener(type, released, true)
+  }
+  // The click follows shortly after the release.
+  const released = () => setTimeout(stop, 350)
+  window.addEventListener('click', block, true)
+  // A new touch is always meant.
+  window.addEventListener('pointerdown', stop, true)
+  for (const type of ends) window.addEventListener(type, released, true)
+}
+
 export const showsCounts = () => state.visibility !== 'names'

@@ -12,6 +12,7 @@ Only the game master keeps the phone, with an overview of who is who.
 
 It works best with 6 to 18 players and a game master who doesn't play.
 The app doesn't enforce rules or pick a winner. That is up to the game master.
+New to the job? The overview has a short page on how a round works.
 
 ## Development
 

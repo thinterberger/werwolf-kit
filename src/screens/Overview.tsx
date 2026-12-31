@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { t, tr } from '../lib/i18n'
 import { aliveByTeam, teamsOf, wakeNumbers } from '../lib/rules'
-import { allRoles, allTeams, dealAgain, endGame, roleById, setState, showCardAgain, state, teamById, updateSeat } from '../lib/store'
+import { allRoles, allTeams, dealAgain, endGame, hideRoles, roleById, setState, showCardAgain, state, teamById, updateSeat } from '../lib/store'
 import { Skull } from '../ui/icons'
 import { RoleList, Segments, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
@@ -13,7 +13,7 @@ export function Overview() {
   const wake = createMemo(() => wakeNumbers(seats().map((s) => roleById(s.role))))
 
   const [selected, setSelected] = createSignal<number>()
-  const [panel, setPanel] = createSignal<'roles' | 'new'>()
+  const [panel, setPanel] = createSignal<'roles' | 'new' | 'help'>()
 
   const byNight = () => state.sort === 'night'
   const order = createMemo(() => {
@@ -31,13 +31,14 @@ export function Overview() {
     const role = () => roleById(seat().role)
     return (
       <li class="row seat" classList={{ dead: !seat().alive }}>
-        <button class="grow name" aria-label={t().details(seat().name)} onClick={() => setSelected(props.i)}>
+        <button class="grow name" onClick={() => setSelected(props.i)}>
           <Show when={byNight() && wake().get(seat().role)}>
-            {(n) => <span class="wake" aria-label={t().wakes(n())}>{n()}</span>}
+            {(n) => <span class="wake"><span aria-hidden="true">{n()}</span><span class="sr">{t().wakes(n())}</span></span>}
           </Show>
           <span class="emoji" aria-hidden="true">{role().icon}</span>
           <span class="who">
             <span class="person">{seat().name}</span>
+            <Show when={!seat().alive}><span class="sr">{t().dead}</span></Show>
             <small>
               <span>{tr(role().name)}</span>
               <For each={teamsOf(seat(), role())}>{(id) => <TeamTag id={id} />}</For>
@@ -49,8 +50,7 @@ export function Overview() {
         </button>
         <button
           class="icon-btn skull"
-          aria-label={t().markDead(seat().name)}
-          aria-pressed={!seat().alive}
+          aria-label={seat().alive ? t().markDead(seat().name) : t().markAlive(seat().name)}
           onClick={() => updateSeat(props.i, (s) => void (s.alive = !s.alive))}
         >
           <Skull />
@@ -62,7 +62,7 @@ export function Overview() {
   return (
     <main class="overview">
       <div class="topline">
-        <button class="link" onClick={() => setPanel('roles')}>{t().rolesInPlay}</button>
+        <button class="link" onClick={hideRoles}>{t().hide}</button>
         <button class="link" onClick={() => setPanel('new')}>{t().newGame}</button>
       </div>
       <h1>{t().overview}</h1>
@@ -72,6 +72,11 @@ export function Overview() {
         <For each={allTeams().filter((x) => alive()[x.id] !== undefined)}>
           {(x) => <TeamTag id={x.id}> <b>{alive()[x.id]}</b></TeamTag>}
         </For>
+      </div>
+
+      <div class="chips tools">
+        <button class="chip" onClick={() => setPanel('roles')}>{t().rolesInPlay}</button>
+        <button class="chip" onClick={() => setPanel('help')}>{t().help}</button>
       </div>
 
       <Segments
@@ -101,6 +106,22 @@ export function Overview() {
       <Show when={panel() === 'roles'}>
         <Sheet title={t().rolesInPlay} onClose={() => setPanel()}>
           <RoleList counts={game.dealt} withCounts={showsCounts()} />
+        </Sheet>
+      </Show>
+      <Show when={panel() === 'help'}>
+        <Sheet title={t().help} onClose={() => setPanel()}>
+          <div class="help">
+            <For each={t().helpParts}>
+              {(part) => (
+                <section>
+                  <h3>{part.title}</h3>
+                  <ol>
+                    <For each={part.steps}>{(s) => <li>{s}</li>}</For>
+                  </ol>
+                </section>
+              )}
+            </For>
+          </div>
         </Sheet>
       </Show>
       <Show when={panel() === 'new'}>
@@ -137,6 +158,7 @@ function SeatSheet(props: { index: number; onClose: () => void }) {
 
         <fieldset>
           <legend>{t().extraTeams}</legend>
+          <p class="hint">{t().extraTeamsHint}</p>
           <div class="chips">
             <For each={allTeams().filter((x) => x.id !== 'solo' && x.id !== role().team)}>
               {(x) => (

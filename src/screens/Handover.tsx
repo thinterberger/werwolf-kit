@@ -1,12 +1,15 @@
 import { createSignal, Show } from 'solid-js'
 import { t } from '../lib/i18n'
 import { openOverview } from '../lib/store'
-import { createHold } from '../ui/shared'
+import { createHold, ignoreRelease } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
 
 export function Handover() {
   const [asking, setAsking] = createSignal(false)
-  const hold = createHold(900, () => setAsking(true))
+  const hold = createHold(900, () => {
+    ignoreRelease()
+    setAsking(true)
+  })
 
   return (
     <main class="handover">

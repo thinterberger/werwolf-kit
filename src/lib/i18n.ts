@@ -6,6 +6,7 @@ const en = {
   language: 'Deutsch',
   switchLanguage: 'Sprache auf Deutsch umstellen',
   close: 'Close',
+  cancel: 'Cancel',
   save: 'Save',
 
   players: 'Who is playing?',
@@ -35,6 +36,9 @@ const en = {
   full: 'Every player has a role. Take one out to add another.',
   tooMany: (n: number) => (n === 1 ? '1 role too many. Take one out.' : `${n} roles too many. Take some out.`),
   noWolves: 'There are no werewolves in this game.',
+  noWolvesAsk: 'Deal without werewolves?',
+  changeRoles: 'Change roles',
+  dealAnyway: 'Deal anyway',
   manyWolves: 'At least half the players are werewolves. The village will have a hard time.',
   newRole: 'Create your own role',
   visibility: 'What players see about the roles in play',
@@ -89,24 +93,57 @@ const en = {
   wakes: (n: number) => `Wakes up as number ${n}`,
   sleeps: 'Don’t wake up',
   dead: 'Dead',
-  markDead: (name: string) => `${name} is dead`,
-  details: (name: string) => `Details for ${name}`,
+  markDead: (name: string) => `Mark ${name} as dead`,
+  markAlive: (name: string) => `Mark ${name} as alive`,
+  hide: 'Hide roles',
   rolesInPlay: 'Roles in play',
   changeRole: 'Change role',
   extraTeams: 'Extra teams',
+  extraTeamsHint: 'For lovers, for example: mark both of them here. They then also count in that team.',
   note: 'Note',
-  notePlaceholder: 'For example: healing potion used',
+  notePlaceholder: 'Anything you want to remember',
   showCard: 'Show the card again',
   newGame: 'New game',
   newGameText: 'This ends the current game.',
   sameAgain: 'Deal again with the same roles',
   changeSetup: 'Change players or roles',
+
+  help: 'How a round works',
+  helpParts: [
+    {
+      title: 'Night',
+      steps: [
+        'Everyone closes their eyes.',
+        'Sort the list by night order and call the roles from top to bottom. Each one wakes up, silently points at someone and goes back to sleep.',
+        'Call the roles of dead players too, so nobody learns who had them.',
+        'Some roles only act once, such as Cupid on the first night. Tap a player to read what their role does.',
+      ],
+    },
+    {
+      title: 'Day',
+      steps: [
+        'Everyone opens their eyes. Say who died and tap the skull next to their name.',
+        'The living discuss who might be a werewolf.',
+        'Everyone votes. Whoever gets the most votes is out. Agree beforehand what happens in a tie.',
+        'Then the next night begins.',
+      ],
+    },
+    {
+      title: 'Who wins?',
+      steps: [
+        'The village wins when all werewolves are out.',
+        'The werewolves win when they are at least as many as everyone else.',
+        'Solo roles have their own goal. It is in their role text.',
+      ],
+    },
+  ],
 }
 
 const de: typeof en = {
   language: 'English',
   switchLanguage: 'Switch language to English',
   close: 'Schließen',
+  cancel: 'Abbrechen',
   save: 'Speichern',
 
   players: 'Wer spielt mit?',
@@ -136,6 +173,9 @@ const de: typeof en = {
   full: 'Alle haben eine Rolle. Nimm eine heraus, um eine andere hinzuzufügen.',
   tooMany: (n) => (n === 1 ? '1 Rolle zu viel. Nimm eine heraus.' : `${n} Rollen zu viel. Nimm welche heraus.`),
   noWolves: 'In diesem Spiel gibt es keine Werwölfe.',
+  noWolvesAsk: 'Ohne Werwölfe verteilen?',
+  changeRoles: 'Rollen ändern',
+  dealAnyway: 'Trotzdem verteilen',
   manyWolves: 'Mindestens die Hälfte sind Werwölfe. Das Dorf wird es schwer haben.',
   newRole: 'Eigene Rolle erstellen',
   visibility: 'Was alle über die Rollen im Spiel sehen',
@@ -190,18 +230,50 @@ const de: typeof en = {
   wakes: (n) => `Wacht als Nummer ${n} auf`,
   sleeps: 'Wachen nicht auf',
   dead: 'Tot',
-  markDead: (name) => `${name} ist tot`,
-  details: (name) => `Details zu ${name}`,
+  markDead: (name) => `${name} als tot markieren`,
+  markAlive: (name) => `${name} als lebendig markieren`,
+  hide: 'Rollen verdecken',
   rolesInPlay: 'Rollen im Spiel',
   changeRole: 'Rolle ändern',
   extraTeams: 'Weitere Teams',
+  extraTeamsHint: 'Zum Beispiel für das Liebespaar: Markiere hier beide. Sie zählen dann auch in diesem Team.',
   note: 'Notiz',
-  notePlaceholder: 'Zum Beispiel: Heiltrank verbraucht',
+  notePlaceholder: 'Was du dir merken willst',
   showCard: 'Karte noch einmal zeigen',
   newGame: 'Neues Spiel',
   newGameText: 'Das laufende Spiel wird beendet.',
   sameAgain: 'Mit denselben Rollen neu verteilen',
   changeSetup: 'Personen oder Rollen ändern',
+
+  help: 'So läuft eine Runde',
+  helpParts: [
+    {
+      title: 'Nacht',
+      steps: [
+        'Alle schließen die Augen.',
+        'Sortiere die Liste nach Nachtablauf und ruf die Rollen von oben nach unten auf. Jede wacht auf, zeigt stumm auf jemanden und schläft wieder ein.',
+        'Ruf auch die Rollen von Toten auf, damit niemand erfährt, wer sie hatte.',
+        'Manche Rollen handeln nur einmal, etwa Amor in der ersten Nacht. Tippe auf eine Person, um ihren Rollentext zu lesen.',
+      ],
+    },
+    {
+      title: 'Tag',
+      steps: [
+        'Alle öffnen die Augen. Sag, wer gestorben ist, und tippe auf den Totenkopf neben dem Namen.',
+        'Die Lebenden diskutieren, wer ein Werwolf sein könnte.',
+        'Alle stimmen ab. Wer die meisten Stimmen bekommt, ist raus. Klärt vorher, was bei Gleichstand gilt.',
+        'Dann beginnt die nächste Nacht.',
+      ],
+    },
+    {
+      title: 'Wer gewinnt?',
+      steps: [
+        'Das Dorf gewinnt, wenn alle Werwölfe raus sind.',
+        'Die Werwölfe gewinnen, wenn sie mindestens so viele sind wie alle anderen zusammen.',
+        'Einzelgänger haben ein eigenes Ziel. Es steht in ihrem Rollentext.',
+      ],
+    },
+  ],
 }
 
 const deviceLang: Lang = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'

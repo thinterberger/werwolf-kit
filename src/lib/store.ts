@@ -33,7 +33,10 @@ const EMPTY: State = {
 
 function load(): State {
   try {
-    return { ...structuredClone(EMPTY), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const saved: State = { ...structuredClone(EMPTY), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    // Whoever reloads has to confirm being the game master again.
+    if (saved.game?.phase === 'overview') saved.game.phase = 'handover'
+    return saved
   } catch {
     return structuredClone(EMPTY)
   }
@@ -170,6 +173,9 @@ export const showCardAgain = (seat: number) =>
       if (s.game) Object.assign(s.game, { phase: 'again', current: seat })
     }),
   )
+
+/** Covers the overview, or leaves a card that is shown again. */
+export const hideRoles = () => setState(produce((s) => void (s.game && (s.game.phase = 'handover'))))
 
 export const openOverview = () => setState(produce((s) => void (s.game && (s.game.phase = 'overview'))))
 

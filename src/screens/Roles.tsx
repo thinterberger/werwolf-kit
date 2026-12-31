@@ -37,11 +37,13 @@ export function Roles() {
     })).filter((g) => g.roles.length),
   )
 
+  const wolves = () => teams().find((g) => g.team.id === 'wolves')?.size() ?? 0
+  const [confirming, setConfirming] = createSignal(false)
+
   const problem = () => {
     if (free() < 0) return t().tooMany(-free())
-    const wolves = teams().find((g) => g.team.id === 'wolves')?.size() ?? 0
-    if (!wolves) return t().noWolves
-    if (wolves * 2 >= n()) return t().manyWolves
+    if (!wolves()) return t().noWolves
+    if (wolves() * 2 >= n()) return t().manyWolves
     if (free() === 0) return t().full
     return ''
   }
@@ -82,23 +84,23 @@ export function Roles() {
                     <button class="grow name" onClick={() => (r.custom ? setEditing(r) : setInfo(r))}>
                       <span class="emoji" aria-hidden="true">{r.icon}</span>
                       <span>
-                        {tr(r.name)}
+                        {tr(r.name)}{' '}
+                        <Show when={changes()[r.id]}>
+                          {(d) => <span class="change">{d() > 0 ? `+${d()}` : `−${-d()}`}</span>}
+                        </Show>
                         <Show when={r.id === VILLAGER}>
                           <small>{t().fillsRest}</small>
                         </Show>
                       </span>
                     </button>
-                    <Show when={changes()[r.id]}>
-                      {(d) => <span class="change">{d() > 0 ? `+${d()}` : `−${-d()}`}</span>}
-                    </Show>
                     <Show when={r.id !== VILLAGER} fallback={<output class="alone">{count(r.id)}</output>}>
-                      <button class="icon-btn" aria-label={t().fewer(tr(r.name))} disabled={!count(r.id)} onClick={() => change(r.id, -1)}>
+                      <div class="stepper"><button class="icon-btn" aria-label={t().fewer(tr(r.name))} disabled={!count(r.id)} onClick={() => change(r.id, -1)}>
                         <Minus />
                       </button>
                       <output>{count(r.id)}</output>
                       <button class="icon-btn" aria-label={t().more(tr(r.name))} disabled={free() <= 0} onClick={() => change(r.id, 1)}>
                         <Plus />
-                      </button>
+                      </button></div>
                     </Show>
                   </li>
                 )}
@@ -128,9 +130,18 @@ export function Roles() {
         <Show when={problem()}>
           <p class="hint" role="status">{problem()}</p>
         </Show>
-        <button class="primary" disabled={free() < 0} onClick={startGame}>{t().deal}</button>
+        <button class="primary" disabled={free() < 0} onClick={() => (wolves() ? startGame() : setConfirming(true))}>{t().deal}</button>
       </footer>
 
+      <Show when={confirming()}>
+        <Sheet title={t().noWolvesAsk} onClose={() => setConfirming(false)}>
+          <p>{t().noWolves}</p>
+          <div class="actions">
+            <button class="primary" onClick={() => setConfirming(false)}>{t().changeRoles}</button>
+            <button class="secondary" onClick={startGame}>{t().dealAnyway}</button>
+          </div>
+        </Sheet>
+      </Show>
       <Show when={info()} keyed>
         {(r) => (
           <Sheet title={<><span class="emoji" aria-hidden="true">{r.icon}</span> {tr(r.name)}</>} onClose={() => setInfo()}>

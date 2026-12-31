@@ -1,6 +1,6 @@
 import { createSignal, Show } from 'solid-js'
 import { t, tr } from '../lib/i18n'
-import { endGame, nextReveal, roleById, state } from '../lib/store'
+import { endGame, hideRoles, nextReveal, roleById, state } from '../lib/store'
 import { createHold, RoleList, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
 
@@ -35,8 +35,8 @@ function Card() {
     <main class="reveal">
       <div class="topline">
         <span class="muted">{isAgain ? t().again : t().progress(index + 1, game.seats.length)}</span>
-        <Show when={!isAgain}>
-          <button class="link" onClick={() => setStopping(true)}>{t().stopDeal}</button>
+        <Show when={isAgain} fallback={<button class="link" onClick={() => setStopping(true)}>{t().stopDeal}</button>}>
+          <button class="link" onClick={hideRoles}>{t().cancel}</button>
         </Show>
       </div>
       <p class="pass">{t().passTo}</p>

@@ -12,7 +12,8 @@
   --danger: light-dark(#b3303b, #ff8d92);
   --radius: 14px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 17px;
+  /* 17px by default, and it follows the text size set in the browser. */
+  font-size: 106.25%;
   line-height: 1.45;
 }
 
@@ -37,6 +38,7 @@ main {
 h1 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 0.4rem; overflow-wrap: anywhere; }
 h2 { font-size: 1rem; }
 small { font-size: 0.85rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted, .hint, .empty { color: var(--muted); }
 .hint { font-size: 0.9rem; }
 .hint b { color: var(--text); }
@@ -45,7 +47,7 @@ small { font-size: 0.85rem; }
 .emoji { font-size: 1.45rem; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
 .emoji.big { font-size: 3rem; }
 
-.topline { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; margin-bottom: 0.4rem; }
+.topline { display: flex; flex-wrap: wrap; column-gap: 1rem; justify-content: space-between; align-items: center; min-height: 2.75rem; margin-bottom: 0.4rem; }
 .brand { font-weight: 700; }
 .link { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 2.75rem; padding: 0 0.6rem; margin: 0 -0.6rem; color: var(--muted); font-weight: 600; border-radius: 10px; }
 .link svg { width: 20px; height: 20px; }
@@ -74,9 +76,9 @@ textarea { resize: vertical; }
 .add button { flex: none; display: grid; place-items: center; width: 3.2rem; padding: 0; }
 
 .rows { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.row { display: flex; align-items: center; gap: 0.35rem; min-height: 3.4rem; padding-right: 0.4rem; }
+.row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem; min-height: 3.4rem; padding-right: 0.4rem; }
 .row + .row { border-top: 1px solid var(--line); }
-.grow { flex: 1; min-width: 0; min-height: 3.4rem; display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0 0.4rem 0.9rem; text-align: left; overflow-wrap: anywhere; }
+.grow { flex: 1 1 8.2rem; min-width: 0; min-height: 3.4rem; display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0 0.4rem 0.9rem; text-align: left; overflow-wrap: anywhere; }
 .name:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
 .name { hyphens: auto; }
 .name small { display: block; color: var(--muted); }
@@ -84,17 +86,18 @@ textarea { resize: vertical; }
 .row.off .emoji { opacity: 0.45; filter: grayscale(1); }
 .check { cursor: pointer; }
 .check input { width: 1.35rem; height: 1.35rem; accent-color: var(--accent); flex: none; }
+.stepper { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0; }
 output { min-width: 1.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Lines up with the numbers between the minus and plus buttons. */
 output.alone { margin-right: 3.1rem; }
-.change { font-size: 0.85rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 99px; background: var(--moon); color: #1b1a12; margin-right: 0.3rem; animation: pop 0.25s ease-out; }
+.change { display: inline-block; font-size: 0.85rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 99px; background: var(--moon); color: #1b1a12; animation: pop 0.25s ease-out; }
 @keyframes pop { from { transform: scale(0.5); opacity: 0; } }
 
 .group { margin: 1.1rem 0 0.45rem; font-size: 0.95rem; }
-.team { display: inline-flex; align-items: center; gap: 0.4em; white-space: pre; }
-.team::before { content: ''; width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--team); }
+.team { display: inline-flex; align-items: center; gap: 0.4em; min-width: 0; }
+.team::before { content: ''; width: 0.65em; height: 0.65em; flex: none; border-radius: 50%; background: var(--team); }
 
-.segments { display: flex; gap: 3px; padding: 3px; background: var(--raised); border-radius: var(--radius); }
+.segments { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--raised); border-radius: var(--radius); }
 .segments button { flex: 1 1 auto; min-height: 2.75rem; padding: 0.25rem 0.4rem; border-radius: 11px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
 .segments button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px #0003; }
 
@@ -147,7 +150,7 @@ output.alone { margin-right: 3.1rem; }
 .role-list b { margin-left: auto; }
 
 /* Keep the hold area above the bottom bar on short phones. */
-@media (max-height: 700px) {
+@media (max-height: 44rem) {
   .reveal .topline { margin-bottom: 0; }
   h1.who { font-size: 1.6rem; margin-bottom: 0; }
   .card { min-height: 14.5rem; margin-top: 0.5rem; }
@@ -156,6 +159,14 @@ output.alone { margin-right: 3.1rem; }
   .face .emoji.big { font-size: 1.9rem; }
   .face .moon { width: 3rem; }
   .hold { padding: 0.8rem 0.6rem; }
+}
+
+/* Very little room, usually because of large text: the open card takes the whole screen. */
+@media (max-height: 30rem) {
+  .bar { position: static; }
+  .reveal .bar { order: 1; margin-top: 0; }
+  .reveal .public { order: 2; }
+  .card.open { position: fixed; inset: 0; z-index: 2; margin: 0; border: 0; border-radius: 0; }
 }
 
 /* Handover */
@@ -168,16 +179,20 @@ output.alone { margin-right: 3.1rem; }
 /* Overview */
 .overview { padding-bottom: 2rem; }
 .tally { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin: 0.2rem 0 1rem; }
+.tools { margin-bottom: 0.9rem; }
+.tools .chip { font-size: 0.95rem; font-weight: 600; }
 .overview .segments { margin-bottom: 0.9rem; }
-.seat .who { flex: 1; min-width: 0; font-size: inherit; }
+.seat .grow { flex-basis: 6rem; flex-wrap: wrap; row-gap: 0.3rem; }
+.seat .who { flex: 1 1 6rem; min-width: 0; font-size: inherit; }
 .seat .person { font-weight: 650; }
 .seat small { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
 .seat .note { color: var(--text); font-style: italic; }
 .seat.dead .person { text-decoration: line-through; }
-.seat.dead .name { opacity: 0.6; }
+.seat.dead .name { opacity: 0.7; }
 .wake { flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; background: var(--raised); font-weight: 700; font-size: 0.9rem; }
 .skull { background: none; color: var(--muted); }
-.skull[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.skull svg { width: 28px; height: 28px; }
+.dead .skull { background: var(--text); color: var(--bg); }
 
 /* Sheets */
 dialog {
@@ -217,6 +232,10 @@ legend { padding: 0; margin-bottom: 0.4rem; font-weight: 600; }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.9rem, 1fr)); gap: 0.3rem; }
 .icons button { min-height: 2.9rem; border-radius: 12px; border: 2px solid transparent; }
 .icons button[aria-pressed='true'] { border-color: var(--text); background: var(--surface); }
+.editor .hint { margin-bottom: 0.6rem; }
+.help { display: grid; gap: 1.1rem; }
+.help h3 { font-size: 1.05rem; margin-bottom: 0.3rem; }
+.help ol { padding-left: 1.4rem; display: grid; gap: 0.35rem; }
 .role-text { display: flex; gap: 0.9rem; align-items: flex-start; }
 .role-text strong { font-size: 1.15rem; }
 

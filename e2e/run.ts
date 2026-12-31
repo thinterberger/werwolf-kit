@@ -77,11 +77,11 @@ try {
   await page.getByLabel('Name', { exact: true }).fill('Vampire')
   await btn(page, '+ New team').click()
   await page.getByLabel('Team name').fill('Vampires')
-  await btn(page, 'Create team').click()
   await page.getByLabel('What can this role do?').fill('Bites one player each night.')
   await page.getByLabel('Night order').selectOption({ label: 'After Werewolf, Lone Wolf' })
   await shot(page, '3-editor')
   await btn(page, 'Save').click()
+  assert.ok(await page.getByRole('heading', { name: /^Vampires/ }).isVisible(), 'the typed team is created on save')
   await btn(page, 'One more: Vampire').click()
   assert.equal(await count('Villager'), 2)
   await row('Vampire').getByRole('button').first().click()
@@ -134,6 +134,7 @@ try {
   step('handover: long press, then yes or no')
 
   // Overview
+  const details = (name: string) => seat(name).locator('.name').click()
   const seat = (name: string) => page.locator('.seat').filter({ hasText: name })
   for (const name of names) assert.ok((await seat(name).innerText()).includes(dealt[name]!), `${name} shows ${dealt[name]}`)
   const wolf = names.find((n) => dealt[n] === 'Werewolf')!
@@ -141,7 +142,7 @@ try {
   const tallyText = () => page.locator('.tally').innerText()
   assert.match(await tallyText(), /Werewolves\s+2/)
   for (const name of [wolf, seer]) {
-    await btn(page, `Details for ${name}`).click()
+    await details(name)
     await btn(page, 'Lovers').click()
     if (name === wolf) {
       await page.getByLabel('Note').fill('In love')
@@ -151,12 +152,26 @@ try {
   }
   assert.match(await tallyText(), /Lovers\s+2/)
   assert.match(await tallyText(), /Werewolves\s+2/)
-  await btn(page, `${wolf} is dead`).click()
+  await btn(page, `Mark ${wolf} as dead`).click()
   assert.match(await tallyText(), /9 of 10 alive/)
   assert.match(await tallyText(), /Lovers\s+1/)
   assert.match(await tallyText(), /Werewolves\s+1/)
+  await btn(page, `Mark ${wolf} as alive`).click()
+  assert.match(await tallyText(), /10 of 10 alive/)
+  await btn(page, `Mark ${wolf} as dead`).click()
+  const unlock = async () => {
+    assert.equal(await page.locator('.seat').count(), 0, 'roles are covered')
+    await hold(page, '.holdable', 1100)
+    await btn(page, 'Yes, open the overview').click()
+  }
   await page.reload()
+  await unlock()
+  await btn(page, 'Hide roles').click()
+  await unlock()
   assert.match(await tallyText(), /9 of 10 alive/)
+  await btn(page, 'How a round works').click()
+  await shot(page, '10-help')
+  await btn(page, 'Close').click()
   await btn(page, 'By night order').click()
   const order = (await page.locator('.seat .wake').allInnerTexts()).map(Number)
   assert.deepEqual(order, [...order].sort((a, b) => a - b))
@@ -168,7 +183,7 @@ try {
 
   // Changing a role stays secret in the public list
   const villager = names.find((n) => dealt[n] === 'Villager')!
-  await btn(page, `Details for ${villager}`).click()
+  await details(villager)
   await page.getByLabel('Change role').selectOption({ label: 'Werewolf' })
   await btn(page, 'Close').click()
   assert.match(await tallyText(), /Werewolves\s+2/)
@@ -176,8 +191,14 @@ try {
   assert.match(await page.locator('.role-list').innerText(), /Werewolf\s+2/)
   await btn(page, 'Close').click()
 
+  // A mis-tap on "show again" can be cancelled without revealing anything
+  await details(villager)
+  await btn(page, 'Show the card again').click()
+  await btn(page, 'Cancel').click()
+  await unlock()
+
   // Show one card again, then through the handover again
-  await btn(page, `Details for ${villager}`).click()
+  await details(villager)
   await btn(page, 'Show the card again').click()
   await hold(page, '.card', 320, async () => assert.equal(await page.locator('.face strong').innerText(), 'Werewolf'))
   await btn(page, 'Done').click()
@@ -189,7 +210,7 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await page.context().setOffline(true)
   await page.reload()
-  await page.getByRole('heading', { name: 'Overview' }).waitFor()
+  await unlock()
   await btn(page, 'New game').click()
   await btn(page, 'Deal again with the same roles').click()
   await page.getByRole('heading', { name: 'Anna', exact: true }).waitFor()
@@ -244,6 +265,105 @@ try {
   await btn(de, 'Switch language to English').click()
   await de.getByRole('heading', { name: 'Who is playing?' }).waitFor()
   step('German, light theme, small phone, 18 players, language switch')
+
+  // No werewolves needs a confirmation
+  await btn(de, 'Choose roles').click()
+  for (let i = 0; i < 4; i++) await btn(de, 'One fewer: Werewolf').click()
+  await btn(de, 'Deal roles').click()
+  await btn(de, 'Change roles').click()
+  assert.equal(await de.locator('.card').count(), 0)
+  await btn(de, 'Deal roles').click()
+  await btn(de, 'Deal anyway').click()
+  await de.locator('.card').waitFor()
+  step('dealing without werewolves asks first')
+
+  // Text size and real touch: the finger that holds must never answer the question
+  const people = ['Anna', 'Benjamin', 'Maximilian', 'David']
+  const roles = ['seer', 'werewolf', 'villager', 'bodyguard']
+  const save = (phase: string) =>
+    JSON.stringify({
+      players: people.map((name, i) => ({ id: String(i), name, present: true })),
+      set: 'chaos',
+      sort: 'night',
+      game: phase && {
+        seats: people.map((name, i) => ({ name, role: roles[i], extraTeams: i < 2 ? ['lovers'] : [], alive: i !== 1, note: '' })),
+        dealt: Object.fromEntries(roles.map((x) => [x, 1])),
+        phase,
+        current: 3,
+      },
+    })
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844]] as const)
+    for (const percent of [100, 115, 130, 160])
+      for (const locale of ['de', 'en']) {
+        const where = `${width}x${height}, ${percent}%, ${locale}`
+        const context = await browser.newContext({ locale, viewport: { width, height }, isMobile: true, hasTouch: true })
+        const p = await context.newPage()
+        p.setDefaultTimeout(5000)
+        const cdp = await context.newCDPSession(p)
+        await cdp.send('Page.enable')
+        await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round((16 * percent) / 100) } })
+        const load = async (phase: string) => {
+          await p.goto(URL)
+          await p.evaluate((json) => {
+            // The app saves on every change, so write last and reload at once.
+            localStorage.setItem('werwolf-kit:v1', json)
+          }, save(phase))
+          await p.reload()
+        }
+        const touch = async (selector: string, at: number, ms: number, during?: () => Promise<void>) => {
+          await p.locator(selector).scrollIntoViewIfNeeded()
+          const box = (await p.locator(selector).boundingBox())!
+          const point = { x: box.x + box.width / 2, y: Math.min(box.y + box.height * at, height - 2) }
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+          await p.waitForTimeout(ms)
+          await during?.()
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+          await p.waitForTimeout(420)
+        }
+        const fits = async (screen: string) => {
+          assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${screen} scrolls sideways (${where})`)
+          // Texts of one short word must not be broken apart, and nothing may cover them.
+          const broken = await p.evaluate(() =>
+            [...document.querySelectorAll('.row .person, .row .grow > span:not(.emoji):not(.who):not(.wake)')].flatMap((el) => {
+              const node = [...el.childNodes].find((n) => n.textContent?.trim())!
+              const range = document.createRange()
+              range.selectNodeContents(node)
+              const word = node.textContent!.trim()
+              return word.length <= 8 && !word.includes(' ') && range.getClientRects().length > 1 ? [word] : []
+            }),
+          )
+          assert.deepEqual(broken, [], `${screen}: broken words (${where})`)
+        }
+
+        await load('')
+        await p.locator('.bar .primary').tap()
+        await fits('roles')
+        if (percent === 160) await shot(p, `big-roles-${width}-${locale}`)
+
+        await load('deal')
+        await touch('.hold', 0.5, 320, async () => {
+          const text = (await p.locator('.face p:last-child').boundingBox())!
+          assert.ok(text.y >= 0 && text.y + text.height <= height, `the role text is visible while holding (${where})`)
+          if (percent === 160) await shot(p, `big-card-${width}-${locale}`)
+        })
+        assert.ok(await p.locator('.bar .primary').isEnabled(), `the label can be held (${where})`)
+
+        await load('overview')
+        for (const at of [0.15, 0.5, 0.85]) {
+          await touch('.holdable', at, 1250)
+          assert.equal(await p.locator('.overview').count(), 0, `release opened the overview (${where})`)
+          assert.equal(await p.locator('dialog[open]').count(), 1, `release closed the question (${where})`)
+          await p.locator('dialog .secondary').tap()
+          assert.equal(await p.locator('dialog[open]').count(), 0)
+        }
+        await touch('.holdable', 0.5, 1250)
+        await p.locator('dialog .primary').tap()
+        await p.locator('.overview').waitFor()
+        await fits('overview')
+        if (percent === 160) await shot(p, `big-overview-${width}-${locale}`)
+        await context.close()
+      }
+  step('large text on three phone sizes, with real touch')
 
   assert.deepEqual(errors, [])
   step('no browser errors')
