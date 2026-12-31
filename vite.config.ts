@@ -16,7 +16,8 @@ export default defineConfig({
       manifest: {
         name: 'Werwolf Kit',
         short_name: 'Werwolf Kit',
-        description: 'Deal secret Werewolf roles on one phone. Offline, no accounts.',
+        description:
+          'Play Werewolf or Imposter with one phone that goes round the table. Offline, no accounts.',
         start_url: './',
         scope: './',
         display: 'standalone',

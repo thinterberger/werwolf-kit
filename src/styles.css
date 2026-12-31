@@ -552,6 +552,148 @@ output.alone {
   transition: transform 0.9s linear;
 }
 
+/* Imposter */
+.setting .under {
+  margin-bottom: 0;
+}
+.setting .rows {
+  margin-top: 0.9rem;
+}
+/* The same width whether chosen or not, so the others stay where they are. */
+.setting .chip {
+  font-weight: 600;
+}
+.setting .chip[aria-pressed='false'] {
+  color: var(--muted);
+}
+.setting + .setting {
+  margin-top: 0.4rem;
+}
+.count .grow {
+  flex-basis: 6rem;
+}
+.topline .link {
+  text-align: left;
+}
+.after-switch {
+  margin-top: 1.1rem;
+}
+.adult {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 0.85rem;
+}
+/* As large as it can be with the longer line in one piece. */
+.secret,
+.words {
+  container-type: inline-size;
+}
+strong.big-word {
+  font-size: clamp(0.7rem, 100cqi / (var(--letters) * 0.67), var(--size, 1.7rem));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* Word card and imposter card: always the same height for every line. */
+.secret {
+  display: grid;
+  gap: inherit;
+  width: 100%;
+  justify-items: center;
+}
+.secret .main,
+.secret .tip {
+  display: grid;
+  place-items: center;
+}
+.secret .main {
+  width: 100%;
+  min-height: 3.95rem;
+}
+.secret .tip {
+  max-width: 19rem;
+}
+.tip span {
+  grid-area: 1 / 1;
+}
+.tip [aria-hidden] {
+  visibility: hidden;
+}
+.secret .starts {
+  min-height: 2rem;
+  margin-top: 0.4rem;
+}
+.starts span {
+  display: inline-block;
+  padding: 0.15rem 0.9rem;
+  border-radius: 99px;
+  background: var(--raised);
+  font-weight: 650;
+}
+@media (max-height: 44rem) {
+  .secret {
+    --size: 1.35rem;
+  }
+  .secret .main {
+    min-height: 3.15rem;
+  }
+}
+
+.table,
+.result {
+  padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+}
+.middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+.middle p {
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+.middle .who {
+  margin: 0;
+  outline: none;
+}
+.notice {
+  padding: 0.8rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 650;
+}
+.table .holdable {
+  margin: 0;
+}
+.names {
+  margin-top: 1rem;
+}
+.names .chip {
+  overflow-wrap: anywhere;
+}
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+.words strong {
+  margin-top: -0.6rem;
+}
+.words .primary {
+  width: 100%;
+}
+
 /* Overview */
 .overview {
   padding-bottom: 2rem;
@@ -663,7 +805,13 @@ dialog[open] {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 0.6rem;
+  /* Stays in view, so a long sheet can always be closed. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -0.9rem -1.1rem 0;
+  padding: 0.9rem 1.1rem 0.6rem;
+  background: var(--bg);
 }
 .sheet h2 {
   font-size: 1.3rem;

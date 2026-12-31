@@ -64,7 +64,7 @@ export function sameCounts(a: Counts, b: Counts) {
 }
 
 /** Unbiased random integer below max. */
-function randomBelow(max: number) {
+export function randomBelow(max: number) {
   const limit = Math.floor(2 ** 32 / max) * max
   for (;;) {
     const [value = limit] = crypto.getRandomValues(new Uint32Array(1))

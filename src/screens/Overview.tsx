@@ -16,6 +16,7 @@ import {
   teamById,
   updateSeat,
 } from '../lib/store'
+import { HelpSheet } from '../ui/HelpSheet'
 import { Skull } from '../ui/icons'
 import { RoleList, Segments, showsCounts, TeamTag } from '../ui/shared'
 import { Sheet } from '../ui/Sheet'
@@ -146,20 +147,7 @@ export function Overview() {
         </Sheet>
       </Show>
       <Show when={panel() === 'help'}>
-        <Sheet title={t().help} onClose={() => setPanel()}>
-          <div class="help">
-            <For each={t().helpParts}>
-              {(part) => (
-                <section>
-                  <h3>{part.title}</h3>
-                  <ol>
-                    <For each={part.steps}>{(s) => <li>{s}</li>}</For>
-                  </ol>
-                </section>
-              )}
-            </For>
-          </div>
-        </Sheet>
+        <HelpSheet parts={t().helpParts} onClose={() => setPanel()} />
       </Show>
       <Show when={panel() === 'new'}>
         <Sheet title={t().newGame} onClose={() => setPanel()}>

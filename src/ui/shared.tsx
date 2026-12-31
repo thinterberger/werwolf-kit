@@ -62,6 +62,23 @@ export function Segments<T extends string>(props: {
   )
 }
 
+/** Letters in the longer line if the text is split into two lines as evenly as possible. */
+const lettersPerLine = (text: string) =>
+  Math.min(
+    text.length,
+    ...[...text.matchAll(/[\s-]/gu)].map((gap) => {
+      const first = text.slice(0, gap.index + 1).trimEnd()
+      return Math.max(first.length, text.length - gap.index - 1)
+    }),
+  )
+
+/** A secret word in large type. Long ones get smaller, instead of being broken apart. */
+export const BigWord = (props: { text: string }) => (
+  <strong class="big-word" style={{ '--letters': lettersPerLine(props.text) }}>
+    {props.text}
+  </strong>
+)
+
 const isKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter'
 
 /**
@@ -113,15 +130,37 @@ export function createHold(ms: number, onHeld: () => void) {
   return { holding, handlers }
 }
 
+const block = (e: Event) => {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+let latestTouch: PointerEvent | undefined
+window.addEventListener('pointerdown', (e) => (latestTouch = e), true)
+
+/**
+ * For a new screen: a quick second tap on the same spot was meant for the screen before,
+ * so it must not hit what is there now. Any other tap counts.
+ */
+export function ignoreDoubleTap() {
+  const first = latestTouch
+  if (!first) return
+  const check = (e: MouseEvent) => {
+    const isNear = Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 40
+    // Clicks made with a key have no detail.
+    if (isNear && e.detail > 0) block(e)
+    else stop()
+  }
+  const stop = () => window.removeEventListener('click', check, true)
+  window.addEventListener('click', check, true)
+  setTimeout(stop, 700)
+}
+
 /**
  * Something may open under the finger that is still holding. Until that finger is gone,
  * its release must not count as a tap on whatever is there now.
  */
 export function ignoreRelease() {
-  const block = (e: Event) => {
-    e.preventDefault()
-    e.stopPropagation()
-  }
   const ends = ['pointerup', 'pointercancel', 'touchend', 'keyup'] as const
   const stop = () => {
     window.removeEventListener('click', block, true)
